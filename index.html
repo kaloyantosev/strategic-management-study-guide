@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strategic Management Study Guide</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo"><span class="mark">♟</span><div>Strategic Management<br /><small style="font-weight:400;color:var(--muted)">Interactive Study Guide</small></div></div>
+      <select id="chapterSelect" aria-label="Choose chapter"></select>
+    </div>
+    <div class="progress-wrap">
+      <div><span id="progressText">0 of 0 topics studied</span></div>
+      <div class="progress-bar"><div id="progressFill" style="width:0%"></div></div>
+    </div>
+    <nav class="menu" id="menu"></nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      <div class="crumb" id="crumb"></div>
+      <button class="icon-btn" id="themeBtn" title="Toggle dark mode">🌙</button>
+    </header>
+    <main class="content" id="app"></main>
+  </div>
+
+  <!-- Chapter data files: add new chapters here (e.g., data/ch5.js) -->
+  <script src="data/ch2.js"></script>
+  <script src="data/ch3.js"></script>
+  <script src="data/ch4.js"></script>
+  <script src="data/ch5.js"></script>
+  <script src="data/ch6.js"></script>
+  <script src="data/ch7.js"></script>
+  <script src="data/ch10.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
