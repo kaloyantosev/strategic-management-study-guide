@@ -855,9 +855,122 @@ textarea.inp { width: 100%; min-height: 80px; resize: vertical; }
 [data-theme="dark"] .badge.exam-ok { background: rgba(16, 185, 129, .22); color: #6ee7b7; }
 .badge.exam-extra { background: rgba(148, 163, 184, .18); color: var(--muted); }
 
-/* ---------- Glossary ---------- */
+/* ---------- Glossary & Global Smart Search ---------- */
 .search { width: 100%; padding: 12px 14px; font-size: 15px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); color: var(--text); }
-mark { background: #fde68a; color: inherit; padding: 0 2px; border-radius: 3px; }
+mark { background: #fde68a; color: #1d2233; padding: 0 3px; border-radius: 4px; }
+[data-theme="dark"] mark { background: #facc15; color: #0f1220; }
+
+.top-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 340px;
+  max-width: 46vw;
+}
+.top-search .ts-ico {
+  position: absolute;
+  left: 11px;
+  font-size: 14px;
+  pointer-events: none;
+  opacity: .75;
+}
+.top-search input {
+  width: 100%;
+  padding: 7px 12px 7px 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.top-search input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.sr-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.sr-bar .search { flex: 1; min-width: 240px; font-size: 16px; padding: 13px 16px; }
+.sr-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  align-items: center;
+}
+.sr-pill {
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.sr-pill:hover { border-color: var(--primary); color: var(--text); }
+.sr-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.sr-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.sr-card.top-hit { border-color: var(--primary); border-width: 1.5px; }
+.sr-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.sr-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sr-title { font-size: 19px; font-weight: 700; margin: 4px 0 8px; color: var(--text); }
+.sr-title a { text-decoration: none; color: inherit; }
+.sr-title a:hover { color: var(--primary); text-decoration: underline; }
+.sr-summary { margin: 0 0 12px; font-size: 15px; color: var(--text); }
+.sr-subhead {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+  font-weight: 700;
+  margin: 12px 0 6px;
+}
+.sr-list { margin: 0; padding-left: 20px; font-size: 14.5px; }
+.sr-list li { margin-bottom: 6px; }
+.sr-def-box {
+  background: var(--panel-2);
+  border-left: 3px solid var(--primary);
+  padding: 10px 14px;
+  border-radius: 0 10px 10px 0;
+  margin: 8px 0;
+  font-size: 14.5px;
+}
+.sr-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.sr-suggest button {
+  padding: 7px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 13px;
+}
+.sr-suggest button:hover { border-color: var(--primary); color: var(--primary); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
@@ -865,6 +978,9 @@ mark { background: #fde68a; color: inherit; padding: 0 2px; border-radius: 3px; 
   body.menu-open .sidebar { transform: translateX(0); }
   .main { margin-left: 0; }
   #menuBtn { display: inline-block; }
+  .topbar { padding: 10px 14px; gap: 8px; }
+  .topbar .crumb { display: none; }
+  .top-search { flex: 1; width: auto; max-width: none; }
   .content { padding: 20px 16px 60px; }
   h1 { font-size: 25px; }
   .mx-grid { grid-template-columns: 80px 1fr 1fr; }

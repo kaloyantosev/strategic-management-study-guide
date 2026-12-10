@@ -115,6 +115,7 @@
     h += link(`#/${ch.id}/quiz`, `<span class="ico">📝</span>Practice Quiz`, route.view === "quiz");
     h += link(`#/${ch.id}/exercises`, `<span class="ico">🏋️</span>Exercises & Cases`, route.view === "exercises");
     h += `<div class="group">Review</div>`;
+    h += link(`#/${ch.id}/search`, `<span class="ico">🔍</span>Search All Chapters`, route.view === "search");
     h += link(`#/${ch.id}/glossary`, `<span class="ico">🔎</span>Glossary (searchable)`, route.view === "glossary");
     h += link(`#/${ch.id}/cheatsheet`, `<span class="ico">⚡</span>Exam Cheat Sheet`, route.view === "cheatsheet");
     menu.innerHTML = h;
@@ -126,9 +127,15 @@
   }
 
   function parseRoute() {
-    const parts = location.hash.replace(/^#\/?/, "").split("/");
+    const raw = location.hash.replace(/^#\/?/, "");
+    const [pathPart, queryPart] = raw.split("?");
+    const parts = pathPart.split("/");
+    const params = new URLSearchParams(queryPart || "");
+    if (parts[0] === "search") {
+      return { ch: current || CHAPTERS[0], view: "search", id: null, q: params.get("q") || "" };
+    }
     const ch = CHAPTERS.find((c) => c.id === parts[0]) || CHAPTERS[0];
-    return { ch, view: parts[1] || "overview", id: parts[2] };
+    return { ch, view: parts[1] || "overview", id: parts[2], q: params.get("q") || "" };
   }
 
   function render() {
@@ -138,11 +145,11 @@
     chapterSelect.value = current.id;
     document.body.classList.remove("menu-open");
     buildMenu(route);
-    const label = `Chapter ${current.number} · ${current.title}`;
-    const views = { overview: renderOverview, topic: renderTopic, flashcards: renderFlashcards, quiz: renderQuiz, exercises: renderExercises, glossary: renderGlossary, cheatsheet: renderCheatsheet };
+    const label = route.view === "search" ? "Global Smart Search · All Chapters" : `Chapter ${current.number} · ${current.title}`;
+    const views = { overview: renderOverview, topic: renderTopic, flashcards: renderFlashcards, quiz: renderQuiz, exercises: renderExercises, glossary: renderGlossary, cheatsheet: renderCheatsheet, search: renderSearch };
     (views[route.view] || renderOverview)(route);
     crumb.textContent = label;
-    window.scrollTo(0, 0);
+    if (route.view !== "search") window.scrollTo(0, 0);
   }
 
   /* ---------------- Overview ---------------- */
@@ -488,6 +495,291 @@
       h += `</div>`;
     });
     app.innerHTML = h;
+  }
+
+  /* ---------------- Global Smart Search ---------------- */
+  const STOP_WORDS = new Set(["a","an","the","and","or","of","in","on","for","to","is","are","was","were","be","by","with","as","at","from","about","what","does","do","mean","means","has","have","contains","contain","among","between","how","why","can","it","its","this","that","their","your","our"]);
+  const SEARCH_ALIASES = {
+    vrin: ["vris", "rare", "inimitable", "nonsubstitutable"],
+    vrio: ["vris", "rare", "inimitable"],
+    pestel: ["general", "environment", "demographic", "sociocultural", "political", "technological", "economic", "global"],
+    pest: ["general", "environment", "political", "economic", "technological"],
+    rbv: ["resource", "based", "view"],
+    ma: ["mergers", "acquisitions"],
+    jv: ["joint", "ventures", "alliances"],
+    wos: ["wholly", "owned", "subsidiaries"],
+    csr: ["social", "responsibility"],
+    sbu: ["strategic", "business", "unit"]
+  };
+  const normText = (s) => String(s || "").toLowerCase().replace(/[\u2010-\u2015-]/g, " ").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  const tokenizeQuery = (q) => {
+    const raw = normText(q).split(" ").filter(Boolean);
+    const meaningful = raw.filter((w) => w.length > 1 && !STOP_WORDS.has(w));
+    return meaningful.length ? meaningful : raw;
+  };
+  const expandToken = (tk) => [tk].concat(SEARCH_ALIASES[tk] || []);
+  const textHasToken = (normStr, tk) => expandToken(tk).some((alt) => normStr.includes(alt));
+  const highlightTokens = (text, tokens) => {
+    let out = esc(text);
+    const expanded = [];
+    tokens.forEach((tk) => expandToken(tk).forEach((w) => { if (w.length >= 2) expanded.push(w); }));
+    const uniq = Array.from(new Set(expanded)).sort((a, b) => b.length - a.length);
+    if (!uniq.length) return out;
+    const re = new RegExp("(" + uniq.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
+    return out.replace(re, "<mark>$1</mark>");
+  };
+
+  function runSmartSearch(query, scope) {
+    const qNorm = normText(query);
+    if (!qNorm) return [];
+    const tokens = tokenizeQuery(query);
+    const chs = scope === "current" ? [current] : CHAPTERS;
+    const hits = [];
+
+    const scoreField = (rawStr, weight) => {
+      const n = normText(strip(rawStr));
+      if (!n) return 0;
+      let sc = 0;
+      if (n.includes(qNorm)) sc += weight * 3;
+      let matched = 0;
+      tokens.forEach((tk) => { if (textHasToken(n, tk)) { matched++; sc += weight; } });
+      if (tokens.length > 1 && matched === tokens.length) sc += weight * 2;
+      return sc;
+    };
+
+    const matchesAny = (rawStr) => {
+      const n = normText(strip(rawStr));
+      if (!n) return false;
+      if (n.includes(qNorm)) return true;
+      const m = tokens.filter((tk) => textHasToken(n, tk)).length;
+      return m >= Math.min(tokens.length, Math.max(1, Math.ceil(tokens.length * 0.6)));
+    };
+
+    chs.forEach((ch) => {
+      ch.topics.forEach((t) => {
+        const onExam = isTopicOnExam(ch, t.id);
+        if (isExamMode() && scope === "exam" && !onExam) return;
+
+        let score = 0;
+        score += scoreField(t.title, 30);
+        score += scoreField(t.short, 28);
+        score += scoreField(t.summary, 14);
+
+        const matchedDefs = [];
+        (t.definitions || []).forEach((d) => {
+          const ds = scoreField(d.term, 32) + scoreField(d.def, 12);
+          if (ds > 0) {
+            score += ds;
+            if (matchesAny(d.term + " " + d.def)) matchedDefs.push({ d, ds });
+          }
+        });
+
+        const matchedKps = [];
+        (t.keyPoints || []).forEach((kp) => {
+          const ks = scoreField(kp, 15);
+          if (ks > 0) {
+            score += ks;
+            if (matchesAny(kp)) matchedKps.push({ kp, ks });
+          }
+        });
+
+        const matchedFormulas = [];
+        (t.formulas || []).forEach((f) => {
+          const fs = scoreField(f.name + " " + f.formula + " " + f.explain, 18);
+          if (fs > 0) {
+            score += fs;
+            if (matchesAny(f.name + " " + f.formula + " " + f.explain)) matchedFormulas.push(f);
+          }
+        });
+
+        const matchedTables = [];
+        (t.tables || []).forEach((tb) => {
+          const tblText = (tb.title || "") + " " + (tb.headers || []).join(" ") + " " + (tb.rows || []).map((r) => r.join(" ")).join(" ");
+          const ts = scoreField(tblText, 10);
+          if (ts > 0) {
+            score += ts;
+            if (matchesAny(tblText)) matchedTables.push(tb);
+          }
+        });
+
+        let matchedExample = null;
+        if (t.example) {
+          const exText = (t.example.title || "") + " " + (t.example.context || "") + " " + (t.example.steps || []).join(" ") + " " + (t.example.takeaway || "");
+          const es = scoreField(exText, 12);
+          if (es > 0) {
+            score += es;
+            if (matchesAny(exText)) matchedExample = t.example;
+          }
+        }
+
+        if (t.examTip) score += scoreField(t.examTip, 10);
+
+        // Require meaningful token coverage for multi-word queries so noise doesn't flood results
+        const allTopicText = normText(strip(
+          [t.title, t.short, t.summary, (t.keyPoints || []).join(" "), (t.definitions || []).map((d) => d.term + " " + d.def).join(" "),
+           (t.formulas || []).map((f) => f.name + " " + f.formula + " " + f.explain).join(" "),
+           (t.tables || []).map((tb) => (tb.title || "") + " " + (tb.rows || []).map((r) => r.join(" ")).join(" ")).join(" "),
+           t.example ? (t.example.title + " " + (t.example.context || "") + " " + (t.example.steps || []).join(" ")) : "",
+           t.examTip || ""].join(" ")
+        ));
+        const covered = tokens.filter((tk) => textHasToken(allTopicText, tk)).length;
+        if (tokens.length >= 2 && covered < Math.ceil(tokens.length * 0.6)) return;
+        if (score <= 0) return;
+        if (covered === tokens.length) score += 45;
+        if (onExam) score += 8;
+
+        matchedDefs.sort((a, b) => b.ds - a.ds);
+        matchedKps.sort((a, b) => b.ks - a.ks);
+        hits.push({
+          ch, t, onExam, score,
+          matchedDefs: matchedDefs.map((x) => x.d),
+          matchedKps: matchedKps.map((x) => x.kp),
+          matchedFormulas,
+          matchedTables,
+          matchedExample
+        });
+      });
+    });
+
+    hits.sort((a, b) => b.score - a.score);
+    return hits;
+  }
+
+  let searchScope = "all"; // "all" | "exam" | "current"
+  function renderSearch(route) {
+    const topInput = document.getElementById("topSearchInput");
+    const initialQ = route.q || (topInput ? topInput.value : "") || "";
+    if (topInput && topInput.value !== initialQ) topInput.value = initialQ;
+
+    app.innerHTML = `<h1>🔍 Smart Study Search</h1>
+      <p class="lead">Type any concept, framework, company, or topic from your professor’s review sheet — get the exact explanation, key points, definitions, and tables across all ${CHAPTERS.length} chapters immediately.</p>
+      <div class="sr-bar">
+        <input class="search" id="srInput" type="search" value="${esc(initialQ)}" placeholder="Try: “Interrelationships among Value-Chain Activities”, “VRIN”, “stakeholder symbiosis”, “Porter’s Diamond”…" />
+      </div>
+      <div class="sr-filters" id="srFilters">
+        <button class="sr-pill ${searchScope === "all" ? "active" : ""}" data-scope="all">All ${CHAPTERS.length} Chapters</button>
+        <button class="sr-pill ${searchScope === "exam" ? "active" : ""}" data-scope="exam">🎯 Final Exam Subset Only</button>
+        <button class="sr-pill ${searchScope === "current" ? "active" : ""}" data-scope="current">Only Ch. ${current.number}</button>
+      </div>
+      <div id="srResults"></div>`;
+
+    const inp = document.getElementById("srInput");
+    const resEl = document.getElementById("srResults");
+
+    const draw = () => {
+      const q = inp.value.trim();
+      if (topInput && topInput.value !== inp.value) topInput.value = inp.value;
+      if (!q) {
+        const examples = [
+          "Interrelationships among Value-Chain Activities",
+          "VRIN Framework",
+          "Stakeholder symbiosis",
+          "Porter's Five Forces",
+          "Pooled negotiating power",
+          "Transnational strategy",
+          "Matrix structure",
+          "Dynamic capabilities"
+        ];
+        resEl.innerHTML = `<div class="card"><h2>✨ Quick Exam Lookups</h2><p style="margin-top:0;color:var(--muted)">Click any example below or type anything you want explained:</p>
+          <div class="sr-suggest">${examples.map((ex) => `<button type="button" data-try="${esc(ex)}">🔍 ${esc(ex)}</button>`).join("")}</div></div>`;
+        resEl.querySelectorAll("[data-try]").forEach((b) => {
+          b.onclick = () => { inp.value = b.dataset.try; draw(); };
+        });
+        return;
+      }
+
+      const tokens = tokenizeQuery(q);
+      const hits = runSmartSearch(q, searchScope);
+      if (!hits.length) {
+        resEl.innerHTML = `<div class="card"><h2>No exact matches for “${esc(q)}”</h2><p>Try shorter keywords (e.g., <em>“value chain”</em>, <em>“matrix”</em>, <em>“vertical integration”</em>) or switch the filter to <strong>All ${CHAPTERS.length} Chapters</strong>.</p></div>`;
+        return;
+      }
+
+      let out = `<p style="color:var(--muted);font-size:14px;margin:0 0 12px">Found <strong>${hits.length}</strong> matching topic${hits.length > 1 ? "s" : ""} for <strong>“${esc(q)}”</strong> — showing instant explanations below:</p>`;
+      hits.slice(0, 12).forEach((h, idx) => {
+        const kpsToShow = h.matchedKps.length ? h.matchedKps.slice(0, 4) : (h.t.keyPoints || []).slice(0, 3);
+        const defsToShow = h.matchedDefs.length ? h.matchedDefs.slice(0, 3) : (idx === 0 ? (h.t.definitions || []).slice(0, 3) : []);
+        out += `<div class="sr-card ${idx === 0 ? "top-hit" : ""}">
+          <div class="sr-head">
+            <div class="sr-badges">
+              ${idx === 0 ? '<span class="badge" style="background:var(--primary);color:#fff">★ Best Match</span>' : ""}
+              <span class="badge">Ch. ${h.ch.number}</span>
+              <span class="badge amber">${esc(h.t.lo)}</span>
+              ${h.onExam ? '<span class="badge exam-ok">🎯 On Final</span>' : '<span class="badge exam-extra">Extra</span>'}
+            </div>
+            <a class="btn ghost" style="padding:5px 11px;font-size:13px" href="#/${h.ch.id}/topic/${h.t.id}">Open full topic →</a>
+          </div>
+          <div class="sr-title"><a href="#/${h.ch.id}/topic/${h.t.id}">${topicIcon(h.ch, h.t.id)} ${highlightTokens(h.t.title, tokens)}</a></div>
+          <p class="sr-summary">${highlightTokens(strip(h.t.summary), tokens)}</p>`;
+
+        if (defsToShow.length) {
+          out += `<div class="sr-subhead">📖 Key Definitions</div>`;
+          defsToShow.forEach((d) => {
+            out += `<div class="sr-def-box"><strong>${highlightTokens(strip(d.term), tokens)}:</strong> ${highlightTokens(strip(d.def), tokens)}</div>`;
+          });
+        }
+        if (kpsToShow.length) {
+          out += `<div class="sr-subhead">📌 What It Contains / Key Points</div><ul class="sr-list">${kpsToShow.map((kp) => `<li>${highlightTokens(strip(kp), tokens)}</li>`).join("")}</ul>`;
+        }
+        if (h.matchedFormulas.length) {
+          out += `<div class="sr-subhead">🧮 Formula / Framework</div>`;
+          h.matchedFormulas.slice(0, 2).forEach((f) => {
+            out += `<div class="sr-def-box"><strong>${highlightTokens(strip(f.name), tokens)}:</strong> <code>${esc(f.formula)}</code> — ${highlightTokens(strip(f.explain), tokens)}</div>`;
+          });
+        }
+        if (h.matchedExample) {
+          out += `<div class="sr-subhead">🧪 Applied Case</div><div class="sr-def-box"><strong>${highlightTokens(strip(h.matchedExample.title), tokens)}</strong><br/>${highlightTokens(strip(h.matchedExample.takeaway || h.matchedExample.context || ""), tokens)}</div>`;
+        }
+        if (h.matchedTables.length && idx === 0) {
+          out += `<div class="sr-subhead">📊 Related Table</div>${tableHTML(h.matchedTables[0])}`;
+        }
+        out += `</div>`;
+      });
+      resEl.innerHTML = out;
+    };
+
+    inp.oninput = () => draw();
+    document.querySelectorAll("#srFilters .sr-pill").forEach((b) => {
+      b.onclick = () => {
+        searchScope = b.dataset.scope;
+        document.querySelectorAll("#srFilters .sr-pill").forEach((x) => x.classList.toggle("active", x === b));
+        draw();
+      };
+    });
+    draw();
+    inp.focus();
+    inp.setSelectionRange(inp.value.length, inp.value.length);
+  }
+
+  /* ---------------- Topbar Global Search Wire-Up ---------------- */
+  const topSearchForm = document.getElementById("topSearchForm");
+  const topSearchInput = document.getElementById("topSearchInput");
+  if (topSearchForm && topSearchInput) {
+    topSearchForm.onsubmit = (e) => {
+      e.preventDefault();
+      const q = topSearchInput.value.trim();
+      location.hash = `#/${current.id}/search?q=${encodeURIComponent(q)}`;
+    };
+    topSearchInput.oninput = () => {
+      const q = topSearchInput.value;
+      if (parseRoute().view === "search") {
+        const srInput = document.getElementById("srInput");
+        if (srInput && srInput.value !== q) {
+          srInput.value = q;
+          srInput.dispatchEvent(new Event("input"));
+        }
+      }
+    };
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        topSearchInput.focus();
+        topSearchInput.select();
+      } else if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        topSearchInput.focus();
+      }
+    });
   }
 
   /* ---------------- Init ---------------- */
