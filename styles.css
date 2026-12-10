@@ -779,6 +779,82 @@ textarea.inp { width: 100%; min-height: 80px; resize: vertical; }
 .pyr-tier.t-obj { width: 100%; background: rgba(13,148,136,.12); border-color: #0d9488; color: var(--text); }
 .pyr-tier.t-obj small { color: var(--muted); }
 
+/* ---------- Final Exam Mode Toggle & Badges ---------- */
+.exam-toggle {
+  margin-top: 10px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.exam-toggle:hover { border-color: var(--accent); }
+.exam-toggle.on {
+  background: rgba(16, 185, 129, .12);
+  border-color: #10b981;
+  color: #047857;
+}
+[data-theme="dark"] .exam-toggle.on {
+  background: rgba(16, 185, 129, .18);
+  border-color: #34d399;
+  color: #6ee7b7;
+}
+.exam-toggle .pill {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--border);
+  color: var(--muted);
+}
+.exam-toggle.on .pill {
+  background: #10b981;
+  color: #fff;
+}
+.menu-note {
+  margin: 6px 10px 4px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.menu-note button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 11.5px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.exam-banner {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.badge.exam-ok { background: rgba(16, 185, 129, .15); color: #047857; }
+[data-theme="dark"] .badge.exam-ok { background: rgba(16, 185, 129, .22); color: #6ee7b7; }
+.badge.exam-extra { background: rgba(148, 163, 184, .18); color: var(--muted); }
+
 /* ---------- Glossary ---------- */
 .search { width: 100%; padding: 12px 14px; font-size: 15px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); color: var(--text); }
 mark { background: #fde68a; color: inherit; padding: 0 2px; border-radius: 3px; }

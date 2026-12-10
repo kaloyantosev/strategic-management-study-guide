@@ -13,6 +13,47 @@
   const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} };
   const chStore = (id) => (store[id] = store[id] || { done: {}, known: {}, quizBest: null, drills: {} });
 
+  /* ---------------- Final Exam Mode (BUS4048 Review Sheet Subset) ---------------- */
+  const EXAM_SUBSET = {
+    ch1:  { topics: ["t1", "t2", "t3", "t4", "t7", "t8"], hideDrills: ["ex-ch1-csr"] },
+    ch2:  { topics: ["t1", "t2", "t3", "t4", "t5", "t7", "t8", "t9", "t11"], hideDrills: [] },
+    ch3:  { topics: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9"], hideDrills: [] },
+    ch4:  { topics: ["t1", "t2", "t3", "t4", "t5", "t6", "t9", "t10"], hideDrills: [] },
+    ch5:  { topics: ["t1", "t2", "t3", "t4", "t5", "t6"], hideDrills: ["ex-ch5-ilc", "ex-ch5-ret"] },
+    ch6:  { topics: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"], hideDrills: ["ex-ch6-mot"] },
+    ch7:  { topics: ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9"], hideDrills: [] },
+    ch10: { topics: ["t1", "t2", "t3", "t4"], hideDrills: ["ex-ch10-bnd", "ex-ch10-rel", "ex-ch10-amb"] }
+  };
+  const isExamMode = () => store.examMode !== false; // ON by default
+  const isTopicOnExam = (ch, topicId) => !EXAM_SUBSET[ch.id] || EXAM_SUBSET[ch.id].topics.includes(topicId);
+  const activeTopics = (ch) => (isExamMode() && EXAM_SUBSET[ch.id] ? ch.topics.filter((t) => EXAM_SUBSET[ch.id].topics.includes(t.id)) : ch.topics);
+  const activeQuiz = (ch) => {
+    if (!isExamMode() || !EXAM_SUBSET[ch.id]) return ch.quiz;
+    const allowed = new Set(EXAM_SUBSET[ch.id].topics);
+    return ch.quiz.filter((q) => allowed.has(q.topic));
+  };
+  const activeExercises = (ch) => {
+    if (!isExamMode() || !EXAM_SUBSET[ch.id]) return ch.exercises;
+    const hidden = new Set(EXAM_SUBSET[ch.id].hideDrills || []);
+    return ch.exercises.filter((e) => !hidden.has(e.id));
+  };
+  const examModeBtn = document.getElementById("examModeBtn");
+  function updateExamToggleUI() {
+    if (!examModeBtn) return;
+    const on = isExamMode();
+    examModeBtn.classList.toggle("on", on);
+    examModeBtn.innerHTML = `<span>🎯 Final Exam Mode</span><span class="pill">${on ? "ON" : "FULL"}</span>`;
+  }
+  if (examModeBtn) {
+    examModeBtn.onclick = () => {
+      store.examMode = !isExamMode();
+      save();
+      updateExamToggleUI();
+      render();
+    };
+  }
+  updateExamToggleUI();
+
   /* ---------------- Theme ---------------- */
   const themeBtn = document.getElementById("themeBtn");
   const applyTheme = (t) => { document.documentElement.setAttribute("data-theme", t); themeBtn.textContent = t === "dark" ? "☀️" : "🌙"; };
@@ -39,9 +80,11 @@
 
   function allFlashcards(ch) {
     const cards = [];
-    ch.topics.forEach((t) => (t.definitions || []).forEach((d) => cards.push({ topic: t.id, front: d.term, back: d.def, kind: "Definition" })));
-    (ch.extraFlashcards || []).forEach((c) => cards.push(Object.assign({ kind: "Concept" }, c)));
-    cards.forEach((c, i) => (c.key = c.topic + "::" + strip(c.front)));
+    const topics = activeTopics(ch);
+    const allowed = new Set(topics.map((t) => t.id));
+    topics.forEach((t) => (t.definitions || []).forEach((d) => cards.push({ topic: t.id, front: d.term, back: d.def, kind: "Definition" })));
+    (ch.extraFlashcards || []).filter((c) => allowed.has(c.topic)).forEach((c) => cards.push(Object.assign({ kind: "Concept" }, c)));
+    cards.forEach((c) => (c.key = c.topic + "::" + strip(c.front)));
     return cards;
   }
 
@@ -55,13 +98,18 @@
 
   function buildMenu(route) {
     const ch = current, st = chStore(ch.id);
+    const topics = activeTopics(ch);
+    const hiddenCount = ch.topics.length - topics.length;
     const link = (href, inner, active, cls = "") => `<a href="${href}" class="${active ? "active" : ""} ${cls}">${inner}</a>`;
     let h = `<div class="group">Start</div>`;
     h += link(`#/${ch.id}/overview`, `<span class="ico">🏠</span>Chapter Overview`, route.view === "overview");
-    h += `<div class="group">Topics</div>`;
-    ch.topics.forEach((t, i) => {
+    h += `<div class="group">${isExamMode() ? "Final Exam Topics" : "All Topics"}</div>`;
+    topics.forEach((t, i) => {
       h += link(`#/${ch.id}/topic/${t.id}`, `<span class="num">${st.done[t.id] ? "✓" : i + 1}</span>${esc(t.short)}`, route.view === "topic" && route.id === t.id, st.done[t.id] ? "done" : "");
     });
+    if (isExamMode() && hiddenCount > 0) {
+      h += `<div class="menu-note">${hiddenCount} extra textbook topic${hiddenCount > 1 ? "s" : ""} hidden. <button type="button" id="showAllTopicsBtn">Show full book</button></div>`;
+    }
     h += `<div class="group">Practice</div>`;
     h += link(`#/${ch.id}/flashcards`, `<span class="ico">🃏</span>Flashcards`, route.view === "flashcards");
     h += link(`#/${ch.id}/quiz`, `<span class="ico">📝</span>Practice Quiz`, route.view === "quiz");
@@ -70,9 +118,11 @@
     h += link(`#/${ch.id}/glossary`, `<span class="ico">🔎</span>Glossary (searchable)`, route.view === "glossary");
     h += link(`#/${ch.id}/cheatsheet`, `<span class="ico">⚡</span>Exam Cheat Sheet`, route.view === "cheatsheet");
     menu.innerHTML = h;
-    const done = ch.topics.filter((t) => st.done[t.id]).length;
-    document.getElementById("progressText").textContent = `${done} of ${ch.topics.length} topics studied`;
-    document.getElementById("progressFill").style.width = `${(done / ch.topics.length) * 100}%`;
+    const showAllBtn = document.getElementById("showAllTopicsBtn");
+    if (showAllBtn) showAllBtn.onclick = () => { store.examMode = false; save(); updateExamToggleUI(); render(); };
+    const done = topics.filter((t) => st.done[t.id]).length;
+    document.getElementById("progressText").textContent = `${done} of ${topics.length} ${isExamMode() ? "exam " : ""}topics studied`;
+    document.getElementById("progressFill").style.width = `${topics.length ? (done / topics.length) * 100 : 0}%`;
   }
 
   function parseRoute() {
@@ -98,29 +148,43 @@
   /* ---------------- Overview ---------------- */
   function renderOverview() {
     const ch = current, st = chStore(ch.id);
-    const done = ch.topics.filter((t) => st.done[t.id]).length;
+    const topics = activeTopics(ch);
+    const qList = activeQuiz(ch);
+    const exList = activeExercises(ch);
+    const done = topics.filter((t) => st.done[t.id]).length;
     const cards = allFlashcards(ch);
     const known = cards.filter((c) => st.known[c.key]).length;
+    const drills = exList.filter((e) => e.type === "drill");
+    const drillsDone = drills.filter((d) => st.drills[d.id] != null).length;
+    const hiddenCount = ch.topics.length - topics.length;
+    const examBanner = isExamMode()
+      ? `<div class="exam-banner">🎯 Final Exam Mode ON · ${hiddenCount === 0 ? `All ${topics.length} topics in Ch. ${ch.number} are on the Final Exam` : `Focused on ${topics.length} of ${ch.topics.length} topics (${hiddenCount} non-exam hidden)`}</div>`
+      : "";
     let h = `<div class="hero"><span class="badge" style="background:rgba(255,255,255,.2);color:#fff">Chapter ${ch.number}</span>
-      <h1>${ch.title}</h1><p>${ch.tagline}</p></div>`;
+      <h1>${ch.title}</h1><p>${ch.tagline}</p>${examBanner}</div>`;
     h += `<div class="stats" style="margin-top:16px">
-      <div class="stat"><b>${done}/${ch.topics.length}</b><span>Topics studied</span></div>
+      <div class="stat"><b>${done}/${topics.length}</b><span>${isExamMode() ? "Exam topics" : "Topics"} studied</span></div>
       <div class="stat"><b>${known}/${cards.length}</b><span>Flashcards mastered</span></div>
       <div class="stat"><b>${st.quizBest == null ? "—" : st.quizBest + "%"}</b><span>Best quiz score</span></div>
-      <div class="stat"><b>${Object.keys(st.drills).length}/${ch.exercises.filter((e) => e.type === "drill").length}</b><span>Drills attempted</span></div></div>`;
+      <div class="stat"><b>${drillsDone}/${drills.length}</b><span>Drills attempted</span></div></div>`;
     h += `<div class="card"><h2><span class="h-ico">🗺️</span>The Big Picture</h2>${ch.bigPicture}</div>`;
-    h += `<div class="card"><h2><span class="h-ico">🎯</span>Learning Objectives</h2><ul class="lo-list">${ch.objectives
-      .map((o) => `<li><span class="badge">${o.code}</span><div>${o.text}<span class="links">${o.topics.map((id) => `<a href="#/${ch.id}/topic/${id}">→ ${esc(topicById(ch, id).short)}</a>`).join("")}</span></div></li>`)
+    const activeSet = new Set(topics.map((t) => t.id));
+    const visLOs = isExamMode() ? ch.objectives.filter((o) => o.topics.some((id) => activeSet.has(id))) : ch.objectives;
+    h += `<div class="card"><h2><span class="h-ico">🎯</span>Learning Objectives</h2><ul class="lo-list">${visLOs
+      .map((o) => {
+        const linked = o.topics.filter((id) => !isExamMode() || activeSet.has(id));
+        return `<li><span class="badge">${o.code}</span><div>${o.text}<span class="links">${linked.map((id) => `<a href="#/${ch.id}/topic/${id}">→ ${esc(topicById(ch, id).short)}</a>`).join("")}</span></div></li>`;
+      })
       .join("")}</ul></div>`;
     if (ch.openingCase) h += `<div class="card example"><h2><span class="h-ico">📰</span>Opening Case — ${ch.openingCase.title}</h2>${ch.openingCase.html}</div>`;
-    h += `<h2 style="margin-top:28px">📚 Topics</h2><div class="grid">${ch.topics
-      .map((t, i) => `<a class="tile ${st.done[t.id] ? "done" : ""}" href="#/${ch.id}/topic/${t.id}"><div class="t-top"><span class="badge">${t.lo}</span>${st.done[t.id] ? '<span class="check">✓ Studied</span>' : ""}</div>
+    h += `<h2 style="margin-top:28px">📚 ${isExamMode() ? "Final Exam Topics" : "Topics"}</h2><div class="grid">${topics
+      .map((t, i) => `<a class="tile ${st.done[t.id] ? "done" : ""}" href="#/${ch.id}/topic/${t.id}"><div class="t-top"><span class="badge">${t.lo}</span>${isTopicOnExam(ch, t.id) ? '<span class="badge exam-ok">🎯 On Final</span>' : '<span class="badge exam-extra">Extra</span>'}${st.done[t.id] ? '<span class="check">✓ Studied</span>' : ""}</div>
         <h3>${topicIcon(ch, t.id)} ${i + 1}. ${esc(t.short)}</h3><p>${esc(strip(t.summary).split(". ")[0])}.</p></a>`)
       .join("")}</div>`;
     h += `<h2 style="margin-top:28px">🏋️ Practice</h2><div class="grid">
       <a class="tile" href="#/${ch.id}/flashcards"><h3>🃏 Flashcards</h3><p>${cards.length} cards — flip, shuffle, and track what you know.</p></a>
-      <a class="tile" href="#/${ch.id}/quiz"><h3>📝 Practice Quiz</h3><p>${ch.quiz.length} exam-style multiple-choice questions with explanations.</p></a>
-      <a class="tile" href="#/${ch.id}/exercises"><h3>🏋️ Exercises & Cases</h3><p>${ch.exercises.length} drills and mini-cases with model answers.</p></a>
+      <a class="tile" href="#/${ch.id}/quiz"><h3>📝 Practice Quiz</h3><p>${qList.length} exam-style multiple-choice questions with explanations.</p></a>
+      <a class="tile" href="#/${ch.id}/exercises"><h3>🏋️ Exercises & Cases</h3><p>${exList.length} drills and mini-cases with model answers.</p></a>
       <a class="tile" href="#/${ch.id}/cheatsheet"><h3>⚡ Cheat Sheet</h3><p>One-page last-minute review (printable).</p></a></div>`;
     if (ch.careerTips) h += `<div class="card soft"><h2><span class="h-ico">💼</span>Reflecting on Career Implications</h2>${tableHTML({ headers: ["Idea", "What to do"], rows: ch.careerTips.map((c) => [`<strong>${c.title}</strong>`, c.text]) })}</div>`;
     app.innerHTML = h;
@@ -129,9 +193,15 @@
   /* ---------------- Topic page ---------------- */
   function renderTopic(route) {
     const ch = current, st = chStore(ch.id);
-    const idx = ch.topics.findIndex((t) => t.id === route.id);
-    const t = ch.topics[idx >= 0 ? idx : 0];
-    let h = `<span class="badge">${t.lo}</span> <span class="badge amber">Topic ${idx + 1} of ${ch.topics.length}</span>
+    const list = activeTopics(ch);
+    let idx = list.findIndex((t) => t.id === route.id);
+    const t = idx >= 0 ? list[idx] : (topicById(ch, route.id) || list[0]);
+    const displayList = idx >= 0 ? list : ch.topics;
+    if (idx < 0) idx = displayList.findIndex((x) => x.id === t.id);
+    const examTag = isTopicOnExam(ch, t.id)
+      ? `<span class="badge exam-ok">🎯 On Final Exam</span>`
+      : `<span class="badge exam-extra">📘 Extra Textbook Topic (Not on Review Sheet)</span>`;
+    let h = `<span class="badge">${t.lo}</span> <span class="badge amber">Topic ${idx + 1} of ${displayList.length}</span> ${examTag}
       <h1>${topicIcon(ch, t.id)} ${t.title}</h1>`;
     h += `<div class="card summary-card"><h2><span class="h-ico">💡</span>In Plain Language</h2><p class="summary">${t.summary}</p></div>`;
     h += `<div class="card"><h2><span class="h-ico">📌</span>Key Points</h2><ul class="keypoints">${t.keyPoints.map((k, i) => `<li data-n="${i + 1}">${k}</li>`).join("")}</ul></div>`;
@@ -157,7 +227,7 @@
     if (qs.length) h += `<div class="card"><h2><span class="h-ico">✅</span>Quick Check</h2><div id="quickcheck"></div></div>`;
     h += `<div class="btn-row"><button class="btn ${st.done[t.id] ? "ghost" : "good"}" id="markDone">${st.done[t.id] ? "✓ Studied — click to unmark" : "Mark topic as studied"}</button>
       <a class="btn ghost" href="#/${ch.id}/flashcards?topic=${t.id}" id="fcLink">🃏 Flashcards for this topic</a></div>`;
-    const prev = ch.topics[idx - 1], next = ch.topics[idx + 1];
+    const prev = displayList[idx - 1], next = displayList[idx + 1];
     h += `<div class="pager">${prev ? `<a href="#/${ch.id}/topic/${prev.id}"><span class="pg"><small>← Previous</small>${esc(prev.short)}</span></a>` : "<span></span>"}
       ${next ? `<a href="#/${ch.id}/topic/${next.id}"><span class="pg next"><small>Next →</small>${esc(next.short)}</span></a>` : `<a href="#/${ch.id}/flashcards"><span class="pg next"><small>Next →</small>Practice with flashcards</span></a>`}</div>`;
     app.innerHTML = h;
@@ -182,6 +252,7 @@
   let fcTopicPref = "all";
   function renderFlashcards() {
     const ch = current, st = chStore(ch.id);
+    const topics = activeTopics(ch);
     const all = allFlashcards(ch);
     let state = { topic: fcTopicPref, onlyUnknown: false, deck: [], i: 0, flipped: false, reverse: false };
     fcTopicPref = "all";
@@ -190,9 +261,9 @@
       state.i = 0; state.flipped = false;
     };
     build();
-    app.innerHTML = `<h1>🃏 Flashcards</h1><p class="lead">Click the card (or press <b>Space</b>) to flip. Use <b>←</b>/<b>→</b> to move, <b>K</b> = I know it, <b>A</b> = study again.</p>
+    app.innerHTML = `<h1>🃏 Flashcards</h1><p class="lead">${isExamMode() ? "🎯 <strong>Final Exam Mode ON</strong> — filtered to your professor’s review sheet. " : ""}Click the card (or press <b>Space</b>) to flip. Use <b>←</b>/<b>→</b> to move, <b>K</b> = I know it, <b>A</b> = study again.</p>
       <div class="card"><div class="fc-controls">
-        <select class="inp" id="fcTopic"><option value="all">All topics (${all.length} cards)</option>${ch.topics.map((t, i) => `<option value="${t.id}">${i + 1}. ${esc(t.short)}</option>`).join("")}</select>
+        <select class="inp" id="fcTopic"><option value="all">All ${isExamMode() ? "exam " : ""}topics (${all.length} cards)</option>${topics.map((t, i) => `<option value="${t.id}">${i + 1}. ${esc(t.short)}</option>`).join("")}</select>
         <label><input type="checkbox" id="fcUnknown" /> Only cards I don’t know yet</label>
         <label><input type="checkbox" id="fcReverse" /> Show definition first</label>
         <button class="btn ghost" id="fcShuffle">🔀 Shuffle</button>
@@ -260,9 +331,11 @@
   /* ---------------- Quiz ---------------- */
   function renderQuiz() {
     const ch = current, st = chStore(ch.id);
-    app.innerHTML = `<h1>📝 Practice Quiz</h1><p class="lead">Exam-style multiple-choice questions with instant feedback and explanations.</p>
+    const topics = activeTopics(ch);
+    const qList = activeQuiz(ch);
+    app.innerHTML = `<h1>📝 Practice Quiz</h1><p class="lead">${isExamMode() ? `🎯 <strong>Final Exam Mode ON</strong> — ${qList.length} questions matching your professor’s review sheet.` : "Exam-style multiple-choice questions with instant feedback and explanations."}</p>
       <div class="card"><div class="fc-controls">
-        <label>Topic: <select class="inp" id="qzTopic"><option value="all">All topics</option>${ch.topics.map((t, i) => `<option value="${t.id}">${i + 1}. ${esc(t.short)}</option>`).join("")}</select></label>
+        <label>Topic: <select class="inp" id="qzTopic"><option value="all">All ${isExamMode() ? "exam " : ""}topics (${qList.length})</option>${topics.map((t, i) => `<option value="${t.id}">${i + 1}. ${esc(t.short)}</option>`).join("")}</select></label>
         <label>Questions: <select class="inp" id="qzCount"><option value="10">10</option><option value="20">20</option><option value="all" selected>All</option></select></label>
         <button class="btn" id="qzStart">▶ Start quiz</button>
       </div><p style="margin:10px 0 0;color:var(--muted);font-size:14px">Best score (full-chapter quizzes): <strong>${st.quizBest == null ? "not yet taken" : st.quizBest + "%"}</strong></p></div>
@@ -270,7 +343,7 @@
     document.getElementById("qzStart").onclick = () => {
       const topic = document.getElementById("qzTopic").value;
       const count = document.getElementById("qzCount").value;
-      let qs = shuffle(ch.quiz.filter((q) => topic === "all" || q.topic === topic));
+      let qs = shuffle(qList.filter((q) => topic === "all" || q.topic === topic));
       if (count !== "all") qs = qs.slice(0, +count);
       runQuiz(qs, topic === "all");
     };
@@ -314,9 +387,10 @@
   /* ---------------- Exercises ---------------- */
   function renderExercises() {
     const ch = current, st = chStore(ch.id);
-    let h = `<h1>🏋️ Exercises & Mini-Cases</h1><p class="lead">Drills give instant scoring; cases let you write an answer and compare it with a model answer.</p>
-      <div class="ex-nav">${ch.exercises.map((e) => `<a href="#" data-jump="${e.id}">${e.type === "drill" ? "🎯" : "📄"} ${esc(e.title)}</a>`).join("")}</div>`;
-    ch.exercises.forEach((e) => {
+    const exList = activeExercises(ch);
+    let h = `<h1>🏋️ Exercises & Mini-Cases</h1><p class="lead">${isExamMode() ? "🎯 <strong>Final Exam Mode ON</strong> — showing drills & cases aligned with your review sheet. " : ""}Drills give instant scoring; cases let you write an answer and compare it with a model answer.</p>
+      <div class="ex-nav">${exList.map((e) => `<a href="#" data-jump="${e.id}">${e.type === "drill" ? "🎯" : "📄"} ${esc(e.title)}</a>`).join("")}</div>`;
+    exList.forEach((e) => {
       h += `<div class="card" id="${e.id}"><h2><span class="h-ico">${e.type === "drill" ? "🎯" : "📄"}</span>${e.title}</h2>`;
       if (e.type === "drill") {
         const best = st.drills[e.id];
@@ -378,10 +452,11 @@
   /* ---------------- Glossary ---------------- */
   function renderGlossary() {
     const ch = current;
+    const topics = activeTopics(ch);
     const terms = [];
-    ch.topics.forEach((t) => t.definitions.forEach((d) => terms.push({ term: d.term, def: d.def, t })));
+    topics.forEach((t) => t.definitions.forEach((d) => terms.push({ term: d.term, def: d.def, t })));
     terms.sort((a, b) => strip(a.term).localeCompare(strip(b.term)));
-    app.innerHTML = `<h1>🔎 Glossary</h1><p class="lead">${terms.length} key terms from Chapter ${ch.number}. Type to filter.</p>
+    app.innerHTML = `<h1>🔎 Glossary</h1><p class="lead">${terms.length} ${isExamMode() ? "Final Exam " : ""}key terms from Chapter ${ch.number}. Type to filter.</p>
       <input class="search" id="gq" placeholder="Search terms or definitions… e.g. “switching”, “integration”, “scenario”" />
       <div class="card" style="padding:0;overflow:hidden"><div class="table-wrap" style="border:0;margin:0"><table><thead><tr><th>Term</th><th>Definition</th><th>Topic</th></tr></thead><tbody id="gbody"></tbody></table></div></div>`;
     const body = document.getElementById("gbody");
@@ -400,9 +475,12 @@
   /* ---------------- Cheat sheet ---------------- */
   function renderCheatsheet() {
     const ch = current;
-    let h = `<h1>⚡ Exam Cheat Sheet — Chapter ${ch.number}</h1><p class="lead">Last-minute review of every topic. <button class="btn ghost" onclick="window.print()">🖨️ Print</button></p>`;
-    h += `<div class="card"><h2>Learning objectives → topics</h2>${tableHTML({ headers: ["LO", "Objective", "Topics"], rows: ch.objectives.map((o) => [`<strong style="white-space:nowrap">${o.code}</strong>`, o.text, o.topics.map((id) => `<a class="topic-pill" href="#/${ch.id}/topic/${id}">${esc(topicById(ch, id).short)}</a>`).join(" ")]) })}</div>`;
-    ch.topics.forEach((t, i) => {
+    const topics = activeTopics(ch);
+    const activeSet = new Set(topics.map((t) => t.id));
+    const visLOs = isExamMode() ? ch.objectives.filter((o) => o.topics.some((id) => activeSet.has(id))) : ch.objectives;
+    let h = `<h1>⚡ Exam Cheat Sheet — Chapter ${ch.number}</h1><p class="lead">${isExamMode() ? "🎯 <strong>Final Exam Mode ON</strong> — last-minute review of your professor’s exam subset." : "Last-minute review of every topic."} <button class="btn ghost" onclick="window.print()">🖨️ Print</button></p>`;
+    h += `<div class="card"><h2>Learning objectives → topics</h2>${tableHTML({ headers: ["LO", "Objective", "Topics"], rows: visLOs.map((o) => [`<strong style="white-space:nowrap">${o.code}</strong>`, o.text, o.topics.filter((id) => !isExamMode() || activeSet.has(id)).map((id) => `<a class="topic-pill" href="#/${ch.id}/topic/${id}">${esc(topicById(ch, id).short)}</a>`).join(" ")]) })}</div>`;
+    topics.forEach((t, i) => {
       h += `<div class="card"><h2><span class="h-ico">${topicIcon(ch, t.id)}</span>${i + 1}. ${t.title}</h2><p>${t.summary}</p>`;
       if (t.formulas && t.formulas.length) h += `<div class="formulas">${t.formulas.map((f) => `<div class="formula"><div class="f-name">${f.name}</div><div class="f-eq">${esc(f.formula)}</div></div>`).join("")}</div>`;
       h += `<p style="margin-top:10px"><strong>Must-know terms:</strong> ${t.definitions.map((d) => d.term).join(" · ")}</p>`;
