@@ -748,6 +748,37 @@ textarea.inp { width: 100%; min-height: 80px; resize: vertical; }
 .ex-nav a { font-size: 13px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border); text-decoration: none; color: var(--text); background: var(--panel); }
 .ex-nav a:hover { border-color: var(--primary); }
 
+/* ---------- Chapter 1 Visuals (Mintzberg Exhibit 1.2 & Hierarchy Pyramid Exhibit 1.6) ---------- */
+.mintz-wrap { margin: 14px 0 6px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); }
+.mintz-grid { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 10px; align-items: center; }
+.mintz-box { padding: 12px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--panel); text-align: center; }
+.mintz-box b { display: block; font-size: 13px; margin-bottom: 3px; }
+.mintz-box small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.mintz-box.intended { border-color: var(--accent); background: rgba(79,70,229,.08); }
+.mintz-box.delib { border-color: #0d9488; background: rgba(13,148,136,.08); }
+.mintz-box.unreal { border-style: dashed; border-color: #e11d48; background: rgba(225,29,72,.06); opacity: .9; }
+.mintz-box.emerg { border-color: #d97706; background: rgba(217,119,6,.08); }
+.mintz-box.realized { border-color: var(--accent); background: var(--accent); color: #fff; }
+.mintz-box.realized small { color: #e0e7ff; }
+.mintz-split { display: flex; flex-direction: column; gap: 8px; }
+.mintz-branch { display: flex; align-items: center; gap: 6px; }
+.mintz-branch .mintz-box { flex: 1; }
+.mintz-arr { font-weight: 800; color: var(--muted); font-size: 15px; flex: 0 0 auto; }
+
+.pyr-wrap { display: grid; grid-template-columns: 78px 1fr 88px; gap: 12px; align-items: stretch; margin: 14px 0 6px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); }
+.pyr-axis { display: flex; flex-direction: column; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: center; padding: 8px 0; }
+.pyr-line { width: 2px; flex: 1; margin: 6px 0; background: linear-gradient(180deg, var(--accent), #0d9488); border-radius: 2px; opacity: .65; }
+.pyr-stack { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.pyr-tier { padding: 13px 16px; border-radius: 12px; text-align: center; border: 1.5px solid var(--border); }
+.pyr-tier b { display: block; font-size: 13.5px; letter-spacing: .02em; margin-bottom: 3px; }
+.pyr-tier small { display: block; font-size: 12px; line-height: 1.35; }
+.pyr-tier.t-vis { width: 64%; background: var(--accent); border-color: var(--accent); color: #fff; }
+.pyr-tier.t-vis small { color: #e0e7ff; }
+.pyr-tier.t-mis { width: 82%; background: rgba(79,70,229,.12); border-color: var(--accent); color: var(--text); }
+.pyr-tier.t-mis small { color: var(--muted); }
+.pyr-tier.t-obj { width: 100%; background: rgba(13,148,136,.12); border-color: #0d9488; color: var(--text); }
+.pyr-tier.t-obj small { color: var(--muted); }
+
 /* ---------- Glossary ---------- */
 .search { width: 100%; padding: 12px 14px; font-size: 15px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); color: var(--text); }
 mark { background: #fde68a; color: inherit; padding: 0 2px; border-radius: 3px; }
@@ -797,6 +828,12 @@ mark { background: #fde68a; color: inherit; padding: 0 2px; border-radius: 3px; 
   .em-step { width: 100%; margin-left: 0 !important; }
   .gp-branches { grid-template-columns: 1fr; }
   .amb-pair { grid-template-columns: 1fr; }
+  .mintz-grid { grid-template-columns: 1fr; }
+  .mintz-arr { display: none; }
+  .pyr-wrap { grid-template-columns: 1fr; }
+  .pyr-axis { flex-direction: row; padding: 2px 0; }
+  .pyr-line { width: auto; height: 2px; margin: 0 8px; }
+  .pyr-tier.t-vis, .pyr-tier.t-mis, .pyr-tier.t-obj { width: 100%; }
 }
 @media print {
   .sidebar, .topbar, .btn-row, .pager, .fc-actions { display: none !important; }
