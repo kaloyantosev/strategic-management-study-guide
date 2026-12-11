@@ -213,12 +213,24 @@
     h += `<div class="card summary-card"><h2><span class="h-ico">💡</span>In Plain Language</h2><p class="summary">${t.summary}</p></div>`;
     h += `<div class="card"><h2><span class="h-ico">📌</span>Key Points</h2><ul class="keypoints">${t.keyPoints.map((k, i) => `<li data-n="${i + 1}">${k}</li>`).join("")}</ul></div>`;
     if (t.visual) h += `<div class="card visual"><h2><span class="h-ico">🖼️</span>Visual</h2>${t.visual}</div>`;
-    h += `<div class="card"><h2><span class="h-ico">📖</span>Must-Know Definitions</h2><div class="table-wrap"><table><thead><tr><th>Term</th><th>Definition</th></tr></thead><tbody>${t.definitions
-      .map((d) => `<tr><td class="term">${d.term}</td><td>${d.def}</td></tr>`).join("")}</tbody></table></div></div>`;
-    if (t.formulas && t.formulas.length)
-      h += `<div class="card"><h2><span class="h-ico">🧮</span>Formulas & Frameworks</h2><div class="formulas">${t.formulas
-        .map((f) => `<div class="formula"><div class="f-name">${f.name}</div><div class="f-eq">${esc(f.formula)}</div><div class="f-ex">${f.explain}</div></div>`).join("")}</div></div>`;
-    if (t.tables && t.tables.length) h += `<div class="card"><h2><span class="h-ico">📊</span>Tables</h2>${t.tables.map(tableHTML).join("")}</div>`;
+    const hasDefs = t.definitions && t.definitions.length;
+    const hasAids = t.formulas && t.formulas.length;
+    const hasTables = t.tables && t.tables.length;
+    if (hasDefs || hasAids || hasTables) {
+      h += `<div class="card concept-hub"><h2><span class="h-ico">📚</span>Terms, Concept Breakdown &amp; Memory Aids</h2>`;
+      if (hasDefs) {
+        h += `<div class="hub-sub">📖 Must-Know Terms</div><div class="table-wrap"><table><thead><tr><th>Term</th><th>What It Means</th></tr></thead><tbody>${t.definitions
+          .map((d) => `<tr><td class="term">${d.term}</td><td>${d.def}</td></tr>`).join("")}</tbody></table></div>`;
+      }
+      if (hasAids) {
+        h += `<div class="hub-sub">🧠 Memory Aids &amp; Key Frameworks</div><div class="formulas">${t.formulas
+          .map((f) => `<div class="formula"><div class="f-name">${f.name}</div><div class="f-eq">${esc(f.formula)}</div><div class="f-ex">${f.explain}</div></div>`).join("")}</div>`;
+      }
+      if (hasTables) {
+        h += `<div class="hub-sub">🧩 How It Works &amp; Detailed Breakdown</div>${t.tables.map(tableHTML).join("")}`;
+      }
+      h += `</div>`;
+    }
     if (t.deepDive) h += `<div class="card soft"><h2><span class="h-ico">🔬</span>Strategy Spotlights (Deep Dive)</h2>${t.deepDive}</div>`;
     const ex = t.example;
     if (ex) {
@@ -722,9 +734,9 @@
           out += `<div class="sr-subhead">📌 What It Contains / Key Points</div><ul class="sr-list">${kpsToShow.map((kp) => `<li>${highlightTokens(strip(kp), tokens)}</li>`).join("")}</ul>`;
         }
         if (h.matchedFormulas.length) {
-          out += `<div class="sr-subhead">🧮 Formula / Framework</div>`;
+          out += `<div class="sr-subhead">🧠 Memory Aid / Framework</div>`;
           h.matchedFormulas.slice(0, 2).forEach((f) => {
-            out += `<div class="sr-def-box"><strong>${highlightTokens(strip(f.name), tokens)}:</strong> <code>${esc(f.formula)}</code> — ${highlightTokens(strip(f.explain), tokens)}</div>`;
+            out += `<div class="sr-def-box"><strong>${highlightTokens(strip(f.name), tokens)}:</strong> <strong>${esc(f.formula)}</strong> — ${highlightTokens(strip(f.explain), tokens)}</div>`;
           });
         }
         if (h.matchedExample) {
