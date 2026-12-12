@@ -20,7 +20,7 @@ window.STUDY_CHAPTERS.push({
     <p>Chapter 3 shifts the lens <strong>inside</strong> the firm. To build a lasting competitive advantage, managers use three complementary tools:</p>
     <div class="layers">
       <div class="layer outer"><span>1. Value-Chain Analysis</span><small>5 Primary activities + 4 Support activities + Interrelationships & Circular loops → How do we create margin?</small>
-        <div class="layer inner"><span>2. Resource-Based View (RBV)</span><small>Tangible + Intangible + Capabilities → Tested for Valuable, Rare, Inimitable, Nonsubstitutable (VRIS) + Value appropriation</small>
+        <div class="layer inner"><span>2. Resource-Based View (RBV)</span><small>Tangible + Intangible + Capabilities → Tested for Valuable, Rare, Inimitable, Nonsubstitutable (VRIN) + Value appropriation</small>
           <div class="layer core"><span>3. Performance Evaluation</span><small style="color:#e0e7ff;margin:4px 0 0">Financial Ratios + Balanced Scorecard</small></div>
         </div>
       </div>
@@ -252,7 +252,7 @@ window.STUDY_CHAPTERS.push({
         { term: "Organizational capabilities", def: "The competencies or skills a firm employs to transform inputs into outputs — its capacity to deploy tangible and intangible resources in combination over time to attain a desired end." }
       ],
       formulas: [
-        { name: "RBV Formula for Sustainable Advantage", formula: "Tangible Resources + Intangible Resources → deployed via Organizational Capabilities → Sustainable Advantage (if VRIS)", explain: "Sustainable advantages generally arise from BUNDLES of resources and capabilities, not isolated assets." }
+        { name: "RBV Formula for Sustainable Advantage", formula: "Tangible Resources + Intangible Resources → deployed via Organizational Capabilities → Sustainable Advantage (if VRIN)", explain: "Sustainable advantages generally arise from BUNDLES of resources and capabilities, not isolated assets." }
       ],
       tables: [
         { title: "Exhibit 3.4 — The Three Types of Firm Resources & Capabilities",
@@ -284,15 +284,15 @@ window.STUDY_CHAPTERS.push({
 
     /* ---------------------------------------------------------------- T5 */
     {
-      id: "t5", lo: "LO 3-4", short: "VRIS & Sustainable Advantage",
-      title: "Four Criteria for Sustainable Advantage (VRIS) & AI",
+      id: "t5", lo: "LO 3-4", short: "VRIN & Sustainable Advantage",
+      title: "Four Criteria for Sustainable Advantage (VRIN) & AI",
       summary: `Having resources doesn’t guarantee lasting profits — if rivals can copy them easily, any advantage is only temporary (like Iowa Beef Processors losing 70% of its ROA once ConAgra and Cargill copied its plants). To create a <strong>sustainable competitive advantage</strong>, a resource or capability must satisfy four criteria: it must be <strong>Valuable</strong>, <strong>Rare</strong>, <strong>Difficult to Imitate</strong>, and <strong>Without Strategically Equivalent Substitutes</strong>. Today, firms also combine AI and data to create path-dependent, socially complex virtuous cycles that rivals struggle to catch.`,
       keyPoints: [
         "<strong>1. Valuable:</strong> enables strategies that improve efficiency/effectiveness — exploiting opportunities or neutralizing threats (links RBV directly to SWOT and Five Forces).",
         "<strong>2. Rare:</strong> uncommon among current and potential competitors. If many rivals hold the same valuable resource/bundle, everyone executes the same strategy → only <strong>competitive parity</strong>.",
         "<strong>3. Difficult to imitate (inimitability):</strong> constrains competition. Easily copied resources give only a <strong>temporary advantage</strong> (e.g., <strong>IBP’s</strong> ROA fell nearly 70%, from 1.3% in the 1970s to 0.4% by the late 1980s after ConAgra and Cargill imitated its automated plants).",
         "Four sources of inimitability: <strong>(a) Physical uniqueness</strong> (resort location, mineral rights, Pfizer patents, <strong>T-Mobile’s</strong> mid-band 2–6 GHz 5G spectrum — Spotlight 3.5); <strong>(b) Path dependency</strong> (accumulated over time — Gerber brand loyalty, Ashley Furniture’s racks & “Ashley Ambassadors”); <strong>(c) Causal ambiguity</strong> (impossible to disentangle what causes success or how to recreate it — 3M innovation, Google creativity); <strong>(d) Social complexity</strong> (culture, trust, interpersonal ties — Edelman Trust Barometer shows openness/sincerity/authenticity matter even more than product quality).",
-        "<strong>4. Difficult to substitute (no strategic equivalents):</strong> two forms of substitutes — (a) a <em>similar</em> resource (building your own unique top management team) or (b) a <em>very different</em> strategic substitute (<strong>Amazon</strong> vs. prime retail stores; <strong>Uber/Lyft</strong> crashing NYC taxi medallion prices from <strong>$1.3M in 2013 to ~$80,000 in 2021</strong>).",
+        "<strong>4. Nonsubstitutable (no strategic equivalents):</strong> two forms of substitutes — (a) a <em>similar</em> resource (building your own unique top management team) or (b) a <em>very different</em> strategic substitute (<strong>Amazon</strong> vs. prime retail stores; <strong>Uber/Lyft</strong> crashing NYC taxi medallion prices from <strong>$1.3M in 2013 to ~$80,000 in 2021</strong>).",
         "<strong>Exhibit 3.6 outcomes:</strong> No/No/No/No → Disadvantage; Yes/No/No/No → Parity; Yes/Yes/No/No → Temporary advantage; Yes/Yes/Yes/Yes → <strong>Sustainable competitive advantage</strong>.",
         "<strong>AI builds sustainable advantage</strong> by combining <strong>path dependency</strong> (accumulated real-time data) + <strong>social complexity</strong> (co-specialized value chain + continuous-improvement culture) into a <strong>virtuous cycle</strong>: better models → better products → more sales → more data → even better models.",
         "AI virtuous-cycle examples: <strong>Monsanto</strong> ($1.5B+ model-driven farming using tractors/sensors/satellites/weather), <strong>inVia Robotics</strong> (warehouse shelving optimization — placing sunscreen near sunglasses), <strong>Ping An</strong> (AI analyzing 50 facial expressions on video loan applications)."
@@ -307,7 +307,7 @@ window.STUDY_CHAPTERS.push({
         { term: "Strategically equivalent substitutes", def: "Two different resources (or bundles) that can each be exploited separately to implement the same strategy (e.g., online retail substituting for prime storefronts)." }
       ],
       formulas: [
-        { name: "VRIS Sustainability Test", formula: "Sustainable Advantage = Valuable + Rare + Inimitable + No Substitutes", explain: "Missing any one of the four drops the firm to temporary advantage, parity, or disadvantage." },
+        { name: "VRIN Sustainability Test", formula: "Sustainable Advantage = Valuable + Rare + Inimitable + Nonsubstitutable", explain: "Missing any one of the four VRIN criteria drops the firm to temporary advantage, parity, or disadvantage." },
         { name: "4 Sources of Inimitability (Mnemonic)", formula: "P · P · C · S\nPhysical uniqueness · Path dependency · Causal ambiguity · Social complexity", explain: "Note: Socially complex resources often have LOW causal ambiguity — you know trust/culture adds value, you just can’t systematically copy it." },
         { name: "AI Virtuous Cycle", formula: "Real-time Data → Better AI Models → Better Products → Higher Demand/Sales → More Data", explain: "Combines path dependency + social complexity (co-specialized value chain)." }
       ],
@@ -319,12 +319,12 @@ window.STUDY_CHAPTERS.push({
           <div class="vr-arrow">Yes ↓</div>
           <div class="vr-step"><span class="vr-q">3. Difficult to Imitate?</span><span class="vr-no">No → <b>Temporary Advantage</b></span></div>
           <div class="vr-arrow">Yes ↓</div>
-          <div class="vr-step win"><span class="vr-q">4. Without Substitutes?</span><span class="vr-yes">Yes → <b>Sustainable Competitive Advantage</b> 🏆</span></div>
+          <div class="vr-step win"><span class="vr-q">4. Nonsubstitutable?</span><span class="vr-yes">Yes → <b>Sustainable Competitive Advantage</b> 🏆</span></div>
         </div>
         <p class="caption">Based on Exhibit 3.6 — Criteria for Sustainable Competitive Advantage</p>`,
       tables: [
-        { title: "Exhibit 3.6 — Four Criteria & Competitive Implications",
-          headers: ["Valuable?", "Rare?", "Difficult to Imitate?", "Without Substitutes?", "Implication for Competitiveness"],
+        { title: "Exhibit 3.6 — Four Criteria (VRIN) & Competitive Implications",
+          headers: ["Valuable?", "Rare?", "Inimitable?", "Nonsubstitutable?", "Implication for Competitiveness"],
           rows: [
             ["<span class='neg'>No</span>", "<span class='neg'>No</span>", "<span class='neg'>No</span>", "<span class='neg'>No</span>", "<strong>Competitive disadvantage</strong>"],
             ["<span class='pos'>Yes</span>", "<span class='neg'>No</span>", "<span class='neg'>No</span>", "<span class='neg'>No</span>", "<strong>Competitive parity</strong>"],
@@ -598,7 +598,7 @@ window.STUDY_CHAPTERS.push({
     { topic: "t3", front: "Give one textbook example for each circular loop (narrow, slow, close).", back: "Narrow: Solar Turbines Catch4 methane reuse. Slow: wear-detection sensors & transfer networks. Close: Nissan EV battery reconditioning, Rolls-Royce 50% recycled parts, lumber sawdust → fiberboard." },
     { topic: "t4", front: "In Exhibit 3.4, are patents, copyrights, and algorithms tangible or intangible?", back: "Tangible resources (specifically Technological tangible resources). Brand name, reputation, trust, and scientific skills are Intangible resources." },
     { topic: "t4", front: "Tyson & Smithfield (Spotlight 3.4) illustrate…", back: "Using AI & robotic tangible resources in meatpacking to raise output (Tyson: +20–30% with 250 fewer workers) and shift workers to higher-skilled oversight jobs with lower turnover." },
-    { topic: "t5", front: "List the four VRIS criteria for sustainable competitive advantage.", back: "1) Valuable, 2) Rare, 3) Difficult to imitate, 4) Without strategically equivalent substitutes." },
+    { topic: "t5", front: "List the four VRIN criteria for sustainable competitive advantage.", back: "1) Valuable, 2) Rare, 3) Inimitable (difficult to imitate), 4) Nonsubstitutable (without strategically equivalent substitutes)." },
     { topic: "t5", front: "What outcome does a firm get if a resource is Valuable + Rare, but NOT difficult to imitate?", back: "Temporary competitive advantage (rivals soon copy it — like ConAgra & Cargill copying IBP’s automated plants)." },
     { topic: "t5", front: "List the four sources of inimitability (P-P-C-S).", back: "Physical uniqueness (T-Mobile 5G), Path dependency (Gerber, Ashley), Causal ambiguity (3M, Google), Social complexity (culture, trust)." },
     { topic: "t5", front: "How did Uber/Lyft illustrate strategic substitutability?", back: "Ride-sharing substituted for traditional taxis, crashing NYC taxi medallion values from $1.3 million (2013) to about $80,000 (2021)." },
@@ -687,7 +687,7 @@ window.STUDY_CHAPTERS.push({
       ]
     },
     {
-      id: "ex-vris-drill", type: "drill", title: "VRIS & Inimitability Diagnostic",
+      id: "ex-vris-drill", type: "drill", title: "VRIN & Inimitability Diagnostic",
       intro: "Identify the exact RBV concept or competitive outcome illustrated by each case.",
       options: ["Physical uniqueness", "Path dependency", "Causal ambiguity", "Social complexity", "Strategic substitute", "Temporary advantage"],
       items: [
@@ -755,14 +755,14 @@ window.STUDY_CHAPTERS.push({
       questions: [
         { q: "a. Where in Caterpillar’s value chain is the firm creating strong value for customers?", model: "<strong>Primary:</strong> <em>Operations</em> (durable, high-performance heavy equipment), <em>Outbound logistics</em> (global delivery of machines &amp; parts), <em>Marketing &amp; sales</em> (global dealer network + retail financing makes expensive machinery affordable), and especially <em>Service</em> (fast global parts supply &amp; repair minimizes costly downtime at construction/mining sites). <strong>Support:</strong> <em>Tech development</em> (fuel efficiency, telematics/IoT), <em>Procurement</em> (global sourcing), <em>HRM</em> (trained technicians/engineers), and <em>General admin</em> (Caterpillar Financial Services &amp; global coordination)." },
         { q: "b. What are the key interrelationships among Caterpillar’s value-chain activities?", model: "<em>Service ↔ Outbound Logistics ↔ Tech Development:</em> fast parts delivery depends on global distribution warehouses and sensor/diagnostic data predicting wear. <em>Marketing &amp; Sales ↔ General Admin (Finance):</em> retail financing directly closes equipment sales. <em>Service ↔ Operations:</em> field repair data informs better machine design. <em>External linkage:</em> independent global dealers connect Caterpillar’s chain to end customers." },
-        { q: "c. Apply VRIS: what enables Caterpillar to achieve a sustainable competitive advantage?", model: "Its <strong>global dealer &amp; 24-hour parts/service network</strong> combined with brand reputation and financing is: <strong>Valuable</strong> (cuts crippling downtime), <strong>Rare</strong> (few rivals match its worldwide reach), <strong>Difficult to imitate</strong> (<em>path dependent</em> — built over decades — and <em>socially complex</em> through deep dealer/customer trust), and <strong>Difficult to substitute</strong> (renting or cheaper equipment without fast parts fails on remote mega-projects). Result: <strong>sustainable competitive advantage</strong>." }
+        { q: "c. Apply VRIN: what enables Caterpillar to achieve a sustainable competitive advantage?", model: "Its <strong>global dealer &amp; 24-hour parts/service network</strong> combined with brand reputation and financing is: <strong>Valuable</strong> (cuts crippling downtime), <strong>Rare</strong> (few rivals match its worldwide reach), <strong>Inimitable</strong> (<em>path dependent</em> — built over decades — and <em>socially complex</em> through deep dealer/customer trust), and <strong>Nonsubstitutable</strong> (renting or cheaper equipment without fast parts fails on remote mega-projects). Result: <strong>sustainable competitive advantage</strong>." }
       ]
     },
     {
       id: "ex-merck", type: "case", title: "Issue for Debate: Merck’s Big Bet on Keytruda",
       scenario: `<p>Historically Merck spread R&amp;D across many drugs. Recently it shifted heavily onto one cancer immunotherapy drug, <strong>Keytruda</strong> — expanding oncology specialists from 20 to 100, running <strong>1,600+ clinical trials</strong> across 30+ cancer types, and dedicating over half its clinical-trial budget to it. Keytruda grew from $11B (2019) to <strong>$29B in 2024 (44% of Merck’s total sales)</strong>, though not every trial succeeded (e.g., gastric cancer).</p>`,
       questions: [
-        { q: "1. Why is Merck investing so heavily in Keytruda? What are the opportunities and risks?", model: "<strong>Opportunity:</strong> Keytruda is a proven VRIS asset (patented = physically unique, huge clinical scale = path dependent) with massive upside across 30+ cancers ($29B/yr). <strong>Risk:</strong> Extreme concentration (44% of sales) creates a “patent cliff” — when patents expire or a rival drug substitutes for it, revenues could plunge, and cutting other projects leaves the pipeline thin." },
+        { q: "1. Why is Merck investing so heavily in Keytruda? What are the opportunities and risks?", model: "<strong>Opportunity:</strong> Keytruda is a proven VRIN asset (patented = physically unique, huge clinical scale = path dependent) with massive upside across 30+ cancers ($29B/yr). <strong>Risk:</strong> Extreme concentration (44% of sales) creates a “patent cliff” — when patents expire or a rival drug substitutes for it, revenues could plunge, and cutting other projects leaves the pipeline thin." },
         { q: "2. What are the long-term implications for Merck’s culture, human resources, and knowledge base?", model: "Focusing overwhelmingly on oncology builds deep specialized capabilities there, but telling scientists to “stop” other projects risks demoralizing non-oncology researchers, triggering turnover (losing intangible human &amp; innovation capital), and narrowing Merck’s organizational learning." },
         { q: "3. Using the Balanced Scorecard, how should Merck evaluate and steer this decision going forward?", model: "Financially, Keytruda looks sensational today — but the <em>Innovation &amp; Learning</em> perspective warns against starving future pipelines (a form of over-concentration). Merck should harvest Keytruda’s cash flows while reinvesting in next-generation therapies, partnerships, or acquisitions to prepare for patent expiration." }
       ]
@@ -771,7 +771,7 @@ window.STUDY_CHAPTERS.push({
       id: "ex-review-ch3", type: "case", title: "Summary Review Questions (from the textbook)",
       scenario: "<p>Practice explaining each answer before revealing the model answer.</p>",
       questions: [
-        { q: "1. SWOT analysis analyzes internal and external environments. What are its advantages and disadvantages?", model: "<strong>Advantages:</strong> simple yet structured; considers internal (S/W) and external (O/T) factors together; encourages proactive thinking. <strong>Disadvantages:</strong> only provides a basic list (“raw material”) and doesn’t tell you whether a strength will actually confer a <em>sustainable</em> advantage in competitive context — which is why RBV (VRIS) and Value-Chain analysis go deeper." },
+        { q: "1. SWOT analysis analyzes internal and external environments. What are its advantages and disadvantages?", model: "<strong>Advantages:</strong> simple yet structured; considers internal (S/W) and external (O/T) factors together; encourages proactive thinking. <strong>Disadvantages:</strong> only provides a basic list (“raw material”) and doesn’t tell you whether a strength will actually confer a <em>sustainable</em> advantage in competitive context — which is why RBV (VRIN) and Value-Chain analysis go deeper." },
         { q: "2. Briefly describe the primary and support activities in a firm’s value chain.", model: "<strong>Primary (5):</strong> Inbound logistics (receiving/storing inputs), Operations (transforming inputs into outputs), Outbound logistics (delivering products), Marketing &amp; sales (inducing purchase), Service (after-sale value maintenance). <strong>Support (4):</strong> Procurement (purchasing function), Technology development (R&amp;D/process/product tech), HRM (recruiting, training, pay), General administration (management, planning, finance, legal, IT — spans entire chain)." },
         { q: "3. How can managers create value through relationships within the firm and with customers and suppliers?", model: "By coordinating actions and exchanging information, technology, and people across two levels: (1) <em>internal interrelationships</em> (e.g., IBM aligning HR with every business unit; Lowe’s linking online IT with store operations) and (2) <em>external linkages</em> in the expanded chain (e.g., Campbell’s Soup EDI helping both its scheduling and customers’ inbound logistics; Lowe’s + Instacart)." },
         { q: "4. Briefly explain the four criteria for sustainability of competitive advantages.", model: "<strong>Valuable</strong> (exploits opportunities/neutralizes threats), <strong>Rare</strong> (possessed by few rivals), <strong>Difficult to imitate</strong> (via physical uniqueness, path dependency, causal ambiguity, or social complexity), and <strong>Difficult to substitute</strong> (no strategically equivalent resources). All four are required for sustainable advantage." },
@@ -785,7 +785,7 @@ window.STUDY_CHAPTERS.push({
   careerTips: [
     { title: "Know your firm’s value chain", text: "Identify which activities drive competitive advantage, how support activities (IT, HR) help your work, and how to make your value-added contribution visible to superiors." },
     { title: "Strengthen linkages", text: "Understand the connections between your role and other departments, suppliers, customers, and partners — strengthening linkages accelerates career advancement." },
-    { title: "Apply VRIS to your own skills", text: "Ask whether your skills are valuable, rare, hard to imitate, and have few substitutes — if so, you can add more value and earn higher rewards. Use training or new roles to strengthen them." },
+    { title: "Apply VRIN to your own skills", text: "Ask whether your skills are valuable, rare, inimitable, and nonsubstitutable — if so, you can add more value and earn higher rewards. Use training or new roles to strengthen them." },
     { title: "Build a personal Balanced Scorecard", text: "Design a balanced scorecard for your own life and career (not just income — include learning, relationships, health, and impact) to sustain long-term success." }
   ]
 });
