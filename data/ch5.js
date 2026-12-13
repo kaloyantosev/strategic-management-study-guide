@@ -388,6 +388,17 @@ window.STUDY_CHAPTERS.push({
       formulas: [
         { name: "Four Keys to Winning a Platform Market", formula: "1. Draw Users (Subsidize + Marquee) → 2. Frictionless Interface → 3. Data Matchmaking → 4. Sequenced Growth & Scope", explain: "Once network effects lock in both sides, a platform achieves both massive differentiation and ultra-low marginal cost." }
       ],
+      visual: `
+        <div class="exb-box">
+          <div class="exb-row">
+            <div class="exb-node p"><b>Side A: Buyers / Users</b><small>Attracted by free/low price (subsidy) &amp; huge variety</small></div>
+            <div class="exb-arr">⇄</div>
+            <div class="exb-node solid"><b>Two-Sided Platform</b><small>Frictionless UX · Data Matchmaking · Network Effects<br/>(Amazon · Uber · Airbnb · YouTube)</small></div>
+            <div class="exb-arr">⇄</div>
+            <div class="exb-node t"><b>Side B: Sellers / Creators</b><small>Marquee stars &amp; vendors drawn by mass buyer reach</small></div>
+          </div>
+        </div>
+        <p class="caption">Two-Sided Platform Flywheel — Combining Massive Scale (Low Cost) with Network Variety (Differentiation)</p>`,
       tables: [
         { title: "Atlas Door — Integrating Chapters 2–5 for Sustainable Advantage",
           headers: ["Chapter / Lens", "How Atlas Door Built Hard-to-Copy Advantage"],

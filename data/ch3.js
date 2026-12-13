@@ -254,6 +254,19 @@ window.STUDY_CHAPTERS.push({
       formulas: [
         { name: "RBV Formula for Sustainable Advantage", formula: "Tangible Resources + Intangible Resources → deployed via Organizational Capabilities → Sustainable Advantage (if VRIN)", explain: "Sustainable advantages generally arise from BUNDLES of resources and capabilities, not isolated assets." }
       ],
+      visual: `
+        <div class="exb-box">
+          <div class="exb-row">
+            <div class="exb-node p"><b>Tangible Resources</b><small>Financial · Physical · Technological (Patents) · Organizational</small></div>
+            <div class="exb-arr">+</div>
+            <div class="exb-node t"><b>Intangible Resources</b><small>Human skills · Innovation · Brand reputation · Culture</small></div>
+            <div class="exb-arr">→</div>
+            <div class="exb-node a"><b>Organizational Capabilities</b><small>Skills combining resources to transform inputs into outputs</small></div>
+            <div class="exb-arr">→</div>
+            <div class="exb-node solid"><b>Sustainable Advantage</b><small>If bundle passes <strong>VRIN</strong></small></div>
+          </div>
+        </div>
+        <p class="caption">Exhibit 3.4 — Resource-Based View (RBV): Combining Tangible &amp; Intangible Resources via Capabilities</p>`,
       tables: [
         { title: "Exhibit 3.4 — The Three Types of Firm Resources & Capabilities",
           headers: ["Type", "Subcategory", "Textbook examples"],

@@ -121,6 +121,35 @@ window.STUDY_CHAPTERS.push({
         { term: "Functional organizational structure", def: "A centralized structure grouping the firm’s major activities into specialized functional departments (e.g., production, engineering, marketing, R&amp;D, HR, accounting) — best for single/closely related high-volume lines." },
         { term: "Stove pipes (silos)", def: "Isolated, self-contained functional departments with distinct assumptions, vocabularies, and goals that impede cross-departmental communication and coordination (highlighted by MIT’s Edgar Schein)." }
       ],
+      visual: `
+        <div class="exb-box">
+          <div class="exb-grid2">
+            <div class="exb-org-card">
+              <h4>Simple Structure (Startup)</h4>
+              <div class="exb-org-lvl"><div class="exb-org-pill top">Owner-Manager</div></div>
+              <div class="exb-org-line">↙ &nbsp; ↓ &nbsp; ↘</div>
+              <div class="exb-org-lvl">
+                <div class="exb-org-pill">Employee</div>
+                <div class="exb-org-pill">Employee</div>
+                <div class="exb-org-pill">Employee</div>
+              </div>
+              <p style="font-size:12px;color:var(--muted);text-align:center;margin:10px 0 0">Flat, informal, direct control (~≤15 staff)</p>
+            </div>
+            <div class="exb-org-card">
+              <h4>Functional Structure (Exhibit 10.2)</h4>
+              <div class="exb-org-lvl"><div class="exb-org-pill top">CEO / President</div></div>
+              <div class="exb-org-line">↙ &nbsp; ↓ &nbsp; ↓ &nbsp; ↘</div>
+              <div class="exb-org-lvl">
+                <div class="exb-org-pill mid">Production</div>
+                <div class="exb-org-pill mid">Marketing</div>
+                <div class="exb-org-pill mid">R&amp;D</div>
+                <div class="exb-org-pill mid">Finance</div>
+              </div>
+              <p style="font-size:12px;color:var(--muted);text-align:center;margin:10px 0 0">Grouped by specialty — efficient, but risks silos</p>
+            </div>
+          </div>
+        </div>
+        <p class="caption">Simple Structure vs. Functional Organizational Structure (Exhibit 10.2)</p>`,
       tables: [
         { title: "Simple vs. Functional Organizational Structures",
           headers: ["Dimension", "Simple Structure", "Functional Structure (Exhibit 10.2)"],
@@ -162,6 +191,32 @@ window.STUDY_CHAPTERS.push({
         { term: "Matrix organizational structure", def: "A hybrid structure combining functional and divisional (product/project or geographic) lines of authority so employees report simultaneously to two managers (e.g., Starbucks, Cisco)." },
         { term: "Bench strength", def: "Reserve of ready internal managerial talent at corporate headquarters able to step in quickly if a key divisional executive leaves — notably lacking in holding company structures." }
       ],
+      visual: `
+        <div class="exb-box">
+          <div class="exb-grid2">
+            <div class="exb-org-card">
+              <h4>Divisional / M-Form (Exhibit 10.3)</h4>
+              <div class="exb-org-lvl"><div class="exb-org-pill top">Corporate HQ</div></div>
+              <div class="exb-org-line">↙ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↘</div>
+              <div class="exb-org-lvl">
+                <div class="exb-org-pill mid">Division A<br/><small>Own R&amp;D · Mfg · Mktg</small></div>
+                <div class="exb-org-pill mid">Division B<br/><small>Own R&amp;D · Mfg · Mktg</small></div>
+              </div>
+              <p style="font-size:12px;color:var(--muted);text-align:center;margin:10px 0 0">Autonomous product/market profit centers (GM · SBU · Holding)</p>
+            </div>
+            <div class="exb-org-card">
+              <h4>Matrix Structure (Exhibit 10.4)</h4>
+              <div class="exb-org-lvl"><div class="exb-org-pill top">CEO</div></div>
+              <div class="exb-org-line">Functional VPs (Columns) × Project / Region Mgrs (Rows)</div>
+              <div class="exb-org-lvl">
+                <div class="exb-org-pill mid">Eng · Mktg · Ops</div>
+                <div class="exb-org-pill" style="border-color:var(--accent);background:var(--accent-soft)">⚡ Two Bosses<br/><small>Dual Reporting</small></div>
+              </div>
+              <p style="font-size:12px;color:var(--muted);text-align:center;margin:10px 0 0">Shares scarce specialists, but risks power struggles (Starbucks · Cisco)</p>
+            </div>
+          </div>
+        </div>
+        <p class="caption">Exhibits 10.3 &amp; 10.4 — Divisional (M-Form) vs. Matrix Dual-Reporting Structure</p>`,
       tables: [
         { title: "Exhibit 10.5 — Master Comparison: Functional vs. Divisional vs. Matrix",
           headers: ["Structure", "Core Advantages", "Core Disadvantages"],
@@ -213,6 +268,28 @@ window.STUDY_CHAPTERS.push({
         { term: "Worldwide product division structure", def: "A global efficiency structure giving product divisions worldwide responsibility for their lines’ R&amp;D, manufacturing, and marketing to maximize global scale." },
         { term: "Global startup", def: "A “born global” business organization that, from inception, derives significant competitive advantage from using resources and selling outputs across multiple countries (e.g., Logitech, BRCK)." }
       ],
+      visual: `
+        <div class="exb-box">
+          <div class="exb-grid2">
+            <div class="exb-org-card">
+              <h4>Multidomestic Strategy (Local Fit)</h4>
+              <div class="exb-node p" style="margin-bottom:6px"><b>Low Foreign Sales %</b><small>→ International Division</small></div>
+              <div class="exb-org-line">↓ Foreign sales grow</div>
+              <div class="exb-node t" style="margin-bottom:6px"><b>High Foreign Sales %</b><small>→ Geographic-Area Division</small></div>
+              <div class="exb-org-line">↓ High product + market diversity</div>
+              <div class="exb-node a"><b>High Product &amp; Geo Diversity</b><small>→ Worldwide Matrix</small></div>
+            </div>
+            <div class="exb-org-card">
+              <h4>Global Strategy (Efficiency &amp; Scale)</h4>
+              <div class="exb-node p" style="margin-bottom:6px"><b>Narrow Product Line</b><small>→ Worldwide Functional Structure</small></div>
+              <div class="exb-org-line">↓ Multiple product lines</div>
+              <div class="exb-node t" style="margin-bottom:6px"><b>Diverse Product Lines</b><small>→ Worldwide Product Division</small></div>
+              <div class="exb-org-line">↓ Unrelated foreign acquisitions</div>
+              <div class="exb-node"><b>Unrelated Conglomerate</b><small>→ Worldwide Holding Company</small></div>
+            </div>
+          </div>
+        </div>
+        <p class="caption">International Strategy–Structure Fit Flowchart (LO 10-3)</p>`,
       tables: [
         { title: "Matching International Strategy &amp; Contingencies to Structure (LO 10-3)",
           headers: ["International Structure", "Strategic Driver", "When to Use"],

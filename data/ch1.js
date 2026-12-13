@@ -196,7 +196,26 @@ window.STUDY_CHAPTERS.push({
             </div>
           </div>
         </div>
-        <p class="caption">Exhibit 1.2 — Intended, Deliberate, Unrealized, Emergent, and Realized Strategies (Adapted from Mintzberg &amp; Waters, 1985)</p>`,
+        <p class="caption">Exhibit 1.2 — Intended, Deliberate, Unrealized, Emergent, and Realized Strategies (Adapted from Mintzberg &amp; Waters, 1985)</p>
+        <div class="exb-box" style="margin-top:16px">
+          <div class="exb-tri">
+            <div class="exb-node solid exb-tri-top">
+              <b>1. Strategy Analysis</b>
+              <small>Strategic Goals (Ch. 1) · External (Ch. 2) · Internal (Ch. 3) · Intellectual Capital (Ch. 4)</small>
+            </div>
+            <div class="exb-tri-mid"><span>↙ ↗</span><span>↖ ↘</span></div>
+            <div class="exb-node p">
+              <b>2. Strategy Formulation</b>
+              <small>Business (Ch. 5) · Corporate (Ch. 6) · International (Ch. 7) · Entrepreneurial (Ch. 8)</small>
+            </div>
+            <div class="exb-arr">⇄</div>
+            <div class="exb-node t">
+              <b>3. Strategy Implementation</b>
+              <small>Controls &amp; Governance (Ch. 9) · Org Design (Ch. 10) · Leadership &amp; Culture (Ch. 11–12)</small>
+            </div>
+          </div>
+        </div>
+        <p class="caption">Exhibit 1.3 — The Strategic Management Process: Three Interdependent Activities Linked by Two-Way Arrows</p>`,
       tables: [
         { title: "Exhibit 1.3 — Three Interdependent Strategic Management Activities",
           headers: ["Activity", "Core Question Answered", "Course Chapters &amp; Key Components"],
@@ -238,6 +257,26 @@ window.STUDY_CHAPTERS.push({
         { term: "Zero-sum", def: "A situation in which one stakeholder’s gain comes directly at another stakeholder’s expense (win–lose competition over a fixed pie)." },
         { term: "Stakeholder symbiosis", def: "Recognition that stakeholders are dependent upon each other for their success and well-being, creating win–win mutual benefits across groups." }
       ],
+      visual: `
+        <div class="exb-box">
+          <div class="exb-tri">
+            <div class="exb-node solid exb-tri-top">
+              <b>Shareholders (Owners)</b>
+              <small>Supply capital · Elect board · Activism</small>
+            </div>
+            <div class="exb-tri-mid"><span>↙ ↗</span><span>↖ ↘</span></div>
+            <div class="exb-node p">
+              <b>Board of Directors</b>
+              <small>Represent owners · Monitor strategy · Hire/fire/reward CEO</small>
+            </div>
+            <div class="exb-arr">⇄</div>
+            <div class="exb-node a">
+              <b>Management (CEO &amp; Officers)</b>
+              <small>Formulate &amp; execute strategy · Run daily operations</small>
+            </div>
+          </div>
+        </div>
+        <p class="caption">Exhibit 1.4 — The Corporate Governance Triangle (Monks &amp; Minow): Three Interlocking Participants</p>`,
       tables: [
         { title: "Exhibit 1.5 — Organizational Stakeholders &amp; Their Core Claims",
           headers: ["Stakeholder Group", "Primary Nature of Claim"],

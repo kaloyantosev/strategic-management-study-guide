@@ -60,6 +60,22 @@ window.STUDY_CHAPTERS.push({
       formulas: [
         { name: "The Corporate Diversification Test", formula: "Value(A + B Combined)  >  Value(A Alone) + Value(B Alone) + Acquisition Premium + Integration Costs", explain: "If combined synergy doesn’t exceed the typical 30%–40%+ takeover premium and integration costs, shareholders are better off diversifying their own portfolios." }
       ],
+      visual: `
+        <div class="exb-box">
+          <div class="exb-grid2">
+            <div class="exb-org-card">
+              <h4>Related Diversification (Horizontal Synergies)</h4>
+              <div class="exb-node p" style="margin-bottom:8px"><b>1. Economies of Scope</b><small>Leveraging Core Competencies (3M) · Sharing Activities (Polaris)</small></div>
+              <div class="exb-node t"><b>2. Market Power</b><small>Pooled Negotiating Power (ConAgra) · Vertical Integration (Shaw)</small></div>
+            </div>
+            <div class="exb-org-card">
+              <h4>Unrelated Diversification (Financial / HQ Synergies)</h4>
+              <div class="exb-node a" style="margin-bottom:8px"><b>3. Parenting &amp; Restructuring</b><small>HQ coaching/expertise (KKR) · Buy low, fix, sell high</small></div>
+              <div class="exb-node"><b>4. Portfolio Management</b><small>Balance Cash Cows → Stars; divest Dogs (BCG Matrix)</small></div>
+            </div>
+          </div>
+        </div>
+        <p class="caption">Exhibit 6.2 — Creating Value Through Related vs. Unrelated Diversification</p>`,
       tables: [
         { title: "Exhibit 6.1 — Famous M&amp;A Blunders",
           headers: ["Deal &amp; Year", "What Happened", "Value Destroyed"],
@@ -117,6 +133,19 @@ window.STUDY_CHAPTERS.push({
       formulas: [
         { name: "Three-Part Core Competence Test", formula: "1. Superior Customer Value  AND  2. Value-Chain Similarity Across Units  AND  3. Hard to Imitate/Substitute", explain: "All three must hold — e.g., Fujifilm’s collagen link works even though film and skincare look totally different on the shelf." }
       ],
+      visual: `
+        <div class="exb-box">
+          <div class="exb-tree">
+            <div class="exb-node t"><b>Leaves &amp; Fruit = End Products</b><small>What customers see on the shelf (watches, calculators, cameras)</small></div>
+            <div class="exb-arr">↑</div>
+            <div class="exb-node a t-md"><b>Branches = Business Units (SBUs)</b><small>Separate divisions selling into distinct markets</small></div>
+            <div class="exb-arr">↑</div>
+            <div class="exb-node p t-sm"><b>Trunk &amp; Limbs = Core Products</b><small>Shared key components &amp; platforms</small></div>
+            <div class="exb-arr">↑</div>
+            <div class="exb-node solid"><b>Root System = Core Competencies</b><small>Hidden collective learning, tech &amp; skills nourishing the whole tree (Casio · 3M · Honda)</small></div>
+          </div>
+        </div>
+        <p class="caption">The Diversified Corporation as a Tree — Why Core Competencies Are the Hidden Roots of Value</p>`,
       tables: [
         { title: "Leveraging Core Competencies vs. Sharing Activities",
           headers: ["Dimension", "Leveraging Core Competencies", "Sharing Activities"],

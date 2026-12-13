@@ -338,6 +338,20 @@ window.STUDY_CHAPTERS.push({
         { name: "Mnemonic", formula: "D · S · P · T · E · G", explain: "“Don’t Spend Profits Too Early, Genius.” (Many courses call a similar list PESTEL; this textbook uses these six segments.)" },
         { name: "Trend impact rule", formula: "Same trend → (+) for some industries, (0) for others, (−) for others", explain: "Never say a trend is simply “good” or “bad” — specify which industry." }
       ],
+      visual: `
+        <div class="exb-box">
+          <div class="exb-grid3">
+            <div class="exb-node p"><b>1. Demographic</b><small>Age, income, location, ethnicity</small></div>
+            <div class="exb-node t"><b>2. Sociocultural</b><small>Values, lifestyles, health &amp; work norms</small></div>
+            <div class="exb-node a"><b>3. Political / Legal</b><small>Laws, regulations, taxes, tariffs</small></div>
+            <div class="exb-node a"><b>4. Technological</b><small>AI, biotech, R&amp;D, digital disruption</small></div>
+            <div class="exb-node p"><b>5. Economic</b><small>Interest rates, inflation, GDP, jobs</small></div>
+            <div class="exb-node t"><b>6. Global</b><small>Exchange rates, emerging markets, geopolitics</small></div>
+          </div>
+          <div class="exb-org-line">↓ All 6 General Environment segments shape ↓</div>
+          <div class="exb-node solid" style="max-width:460px;margin:0 auto"><b>Competitive Environment (Five Forces) → The Firm</b><small>Same macro trend can be (+), (0), or (−) depending on the industry</small></div>
+        </div>
+        <p class="caption">Exhibit 2.2 — Six Segments of the General Environment (PESTEL / D-S-P-T-E-G) Surrounding the Firm</p>`,
       tables: [
         { title: "The six segments at a glance (Exhibit 2.2 + text examples)",
           headers: ["Segment", "What it covers", "Key trends & events (Exhibit 2.2)"],
