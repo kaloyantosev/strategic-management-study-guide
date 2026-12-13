@@ -255,7 +255,16 @@
     if (qs.length) renderQuickCheck(document.getElementById("quickcheck"), qs.slice(0, 3));
   }
 
-  function renderQuickCheck(el, qs) {
+  function shuffleQuestionOptions(q) {
+    const idxs = shuffle(q.options.map((_, idx) => idx));
+    return Object.assign({}, q, {
+      options: idxs.map((idx) => q.options[idx]),
+      answer: idxs.indexOf(q.answer)
+    });
+  }
+
+  function renderQuickCheck(el, rawQs) {
+    const qs = rawQs.map(shuffleQuestionOptions);
     el.innerHTML = qs.map((q, qi) => `<div class="case-q"><div class="qq">${qi + 1}. ${q.q}</div>${q.options.map((o, oi) => `<button class="q-opt" data-q="${qi}" data-o="${oi}">${String.fromCharCode(65 + oi)}. ${o}</button>`).join("")}<div class="q-explain" id="qcx${qi}" style="display:none"></div></div>`).join("");
     el.querySelectorAll(".q-opt").forEach((b) => (b.onclick = () => {
       const qi = +b.dataset.q, oi = +b.dataset.o, q = qs[qi];
@@ -368,7 +377,8 @@
     };
   }
 
-  function runQuiz(qs, counts) {
+  function runQuiz(rawQs, counts) {
+    const qs = rawQs.map(shuffleQuestionOptions);
     const ch = current, st = chStore(ch.id);
     const area = document.getElementById("qzArea");
     let i = 0, score = 0; const missed = [];
