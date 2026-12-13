@@ -1,6 +1,10 @@
 (function () {
   "use strict";
-  const CHAPTERS = (window.STUDY_CHAPTERS || []).sort((a, b) => a.number - b.number);
+  const CHAPTER_ORDER = [1, 2, 3, 4, 6, 7, 5, 10];
+  const CHAPTERS = (window.STUDY_CHAPTERS || []).sort((a, b) => {
+    const ia = CHAPTER_ORDER.indexOf(a.number), ib = CHAPTER_ORDER.indexOf(b.number);
+    return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+  });
   const app = document.getElementById("app");
   const menu = document.getElementById("menu");
   const crumb = document.getElementById("crumb");
