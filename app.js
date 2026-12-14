@@ -115,8 +115,9 @@
       h += `<div class="menu-note">${hiddenCount} extra textbook topic${hiddenCount > 1 ? "s" : ""} hidden. <button type="button" id="showAllTopicsBtn">Show full book</button></div>`;
     }
     h += `<div class="group">Practice</div>`;
+    h += link(`#/${ch.id}/megaquiz`, `<span class="ico">🏆</span>All-Chapters Exam Quiz`, route.view === "megaquiz");
     h += link(`#/${ch.id}/flashcards`, `<span class="ico">🃏</span>Flashcards`, route.view === "flashcards");
-    h += link(`#/${ch.id}/quiz`, `<span class="ico">📝</span>Practice Quiz`, route.view === "quiz");
+    h += link(`#/${ch.id}/quiz`, `<span class="ico">📝</span>Practice Quiz (Ch. ${ch.number})`, route.view === "quiz");
     h += link(`#/${ch.id}/exercises`, `<span class="ico">🏋️</span>Exercises & Cases`, route.view === "exercises");
     h += `<div class="group">Review</div>`;
     h += link(`#/${ch.id}/search`, `<span class="ico">🔍</span>Search All Chapters`, route.view === "search");
@@ -135,8 +136,8 @@
     const [pathPart, queryPart] = raw.split("?");
     const parts = pathPart.split("/");
     const params = new URLSearchParams(queryPart || "");
-    if (parts[0] === "search") {
-      return { ch: current || CHAPTERS[0], view: "search", id: null, q: params.get("q") || "" };
+    if (parts[0] === "search" || parts[0] === "megaquiz") {
+      return { ch: current || CHAPTERS[0], view: parts[0], id: null, q: params.get("q") || "" };
     }
     const ch = CHAPTERS.find((c) => c.id === parts[0]) || CHAPTERS[0];
     return { ch, view: parts[1] || "overview", id: parts[2], q: params.get("q") || "" };
@@ -149,8 +150,8 @@
     chapterSelect.value = current.id;
     document.body.classList.remove("menu-open");
     buildMenu(route);
-    const label = route.view === "search" ? "Global Smart Search · All Chapters" : `Chapter ${current.number} · ${current.title}`;
-    const views = { overview: renderOverview, topic: renderTopic, flashcards: renderFlashcards, quiz: renderQuiz, exercises: renderExercises, glossary: renderGlossary, cheatsheet: renderCheatsheet, search: renderSearch };
+    const label = route.view === "search" ? "Global Smart Search · All Chapters" : route.view === "megaquiz" ? "🏆 All-Chapters Final Exam Quiz" : `Chapter ${current.number} · ${current.title}`;
+    const views = { overview: renderOverview, topic: renderTopic, flashcards: renderFlashcards, quiz: renderQuiz, megaquiz: renderMegaQuiz, exercises: renderExercises, glossary: renderGlossary, cheatsheet: renderCheatsheet, search: renderSearch };
     (views[route.view] || renderOverview)(route);
     crumb.textContent = label;
     if (route.view !== "search") window.scrollTo(0, 0);
@@ -412,6 +413,130 @@
         document.getElementById("qzFb").innerHTML = `<div class="q-explain">${oi === q.answer ? "✅ <strong>Correct!</strong>" : "❌ <strong>Not quite.</strong>"} ${q.explain}</div>
           <div class="btn-row"><button class="btn" id="qzNext">${i + 1 < qs.length ? "Next question →" : "See results"}</button></div>`;
         document.getElementById("qzNext").onclick = () => { i++; show(); };
+      }));
+    };
+    show();
+  }
+
+  /* ---------------- All-Chapters Mega Quiz ---------------- */
+  function renderMegaQuiz() {
+    const pools = CHAPTERS.map((c) => ({ ch: c, qs: activeQuiz(c) }));
+    const totalAvail = pools.reduce((s, p) => s + p.qs.length, 0);
+    const best = store.megaQuizBest;
+
+    app.innerHTML = `<h1>🏆 All-Chapters Final Exam Quiz</h1>
+      <p class="lead">${isExamMode() ? `🎯 <strong>Final Exam Mode ON</strong> — draws from all <strong>${totalAvail} exam-subset questions</strong> across all ${CHAPTERS.length} chapters.` : `Full Textbook Mode — draws from all <strong>${totalAvail} questions</strong> across all ${CHAPTERS.length} chapters.`}</p>
+      <div class="card">
+        <div class="mq-head">
+          <strong>Select chapters to include:</strong>
+          <div class="mq-quick"><button type="button" class="sr-pill" id="mqAll">Select all</button><button type="button" class="sr-pill" id="mqNone">Clear</button></div>
+        </div>
+        <div class="mq-chs" id="mqChs">${pools.map((p) => `<label class="mq-chip"><input type="checkbox" value="${p.ch.id}" checked /><span><strong>Ch. ${p.ch.number}</strong> <small>(${p.qs.length})</small></span></label>`).join("")}</div>
+        <div class="fc-controls" style="margin-top:14px">
+          <label>Questions:
+            <select class="inp" id="mqCount">
+              <option value="20">20 (Quick warm-up)</option>
+              <option value="35" selected>35 (Final Exam length)</option>
+              <option value="50">50 (Deep review)</option>
+              <option value="all">All selected (<span id="mqAvail">${totalAvail}</span>)</option>
+            </select>
+          </label>
+          <button class="btn" id="mqStart">▶ Start All-Chapters Quiz</button>
+        </div>
+        <p style="margin:10px 0 0;color:var(--muted);font-size:14px">Balanced evenly across selected chapters · Best score: <strong>${best == null ? "not yet taken" : best + "%"}</strong></p>
+      </div>
+      <div id="mqArea"></div>`;
+
+    const boxes = () => Array.from(document.querySelectorAll("#mqChs input[type=checkbox]"));
+    const updateAvail = () => {
+      const sel = new Set(boxes().filter((b) => b.checked).map((b) => b.value));
+      const n = pools.filter((p) => sel.has(p.ch.id)).reduce((s, p) => s + p.qs.length, 0);
+      const allOpt = document.querySelector('#mqCount option[value="all"]');
+      if (allOpt) allOpt.textContent = `All selected (${n})`;
+    };
+    boxes().forEach((b) => (b.onchange = updateAvail));
+    document.getElementById("mqAll").onclick = () => { boxes().forEach((b) => (b.checked = true)); updateAvail(); };
+    document.getElementById("mqNone").onclick = () => { boxes().forEach((b) => (b.checked = false)); updateAvail(); };
+
+    const sampleBalanced = (selectedIds, countVal) => {
+      const buckets = pools
+        .filter((p) => selectedIds.has(p.ch.id))
+        .map((p) => shuffle(p.qs.map((q) => Object.assign({ _ch: p.ch }, q))));
+      const flatAll = buckets.reduce((acc, b) => acc.concat(b), []);
+      if (countVal === "all" || +countVal >= flatAll.length) return shuffle(flatAll);
+      const target = +countVal;
+      const picked = [];
+      let round = 0;
+      while (picked.length < target) {
+        let added = false;
+        for (let bi = 0; bi < buckets.length && picked.length < target; bi++) {
+          if (round < buckets[bi].length) { picked.push(buckets[bi][round]); added = true; }
+        }
+        if (!added) break;
+        round++;
+      }
+      return shuffle(picked);
+    };
+
+    document.getElementById("mqStart").onclick = () => {
+      const sel = new Set(boxes().filter((b) => b.checked).map((b) => b.value));
+      if (!sel.size) { alert("Please select at least one chapter."); return; }
+      const countVal = document.getElementById("mqCount").value;
+      const qs = sampleBalanced(sel, countVal);
+      runMegaQuiz(qs, sel.size === CHAPTERS.length, () => sampleBalanced(sel, countVal));
+    };
+  }
+
+  function runMegaQuiz(rawQs, countsForBest, resampleFn) {
+    const qs = rawQs.map((q) => Object.assign(shuffleQuestionOptions(q), { _ch: q._ch }));
+    const area = document.getElementById("mqArea");
+    let i = 0, score = 0;
+    const missed = [];
+    const byCh = {};
+    qs.forEach((q) => {
+      const id = q._ch.id;
+      if (!byCh[id]) byCh[id] = { ch: q._ch, right: 0, total: 0 };
+      byCh[id].total++;
+    });
+
+    const show = () => {
+      if (i >= qs.length) {
+        const pct = Math.round((score / qs.length) * 100);
+        if (countsForBest && (store.megaQuizBest == null || pct > store.megaQuizBest)) { store.megaQuizBest = pct; save(); }
+        const msg = pct >= 90 ? "Outstanding — Final Exam ready! 🏆" : pct >= 75 ? "Strong work! Focus on your lowest chapters below. 💪" : pct >= 50 ? "Getting there — review the weak chapters below. 📚" : "Good practice run — review the missed topics below. 🌱";
+        const breakdownRows = CHAPTERS
+          .filter((c) => byCh[c.id])
+          .map((c) => {
+            const b = byCh[c.id];
+            const cpct = Math.round((b.right / b.total) * 100);
+            const cls = cpct >= 80 ? "hi" : cpct < 60 ? "lo" : "";
+            return [`<strong>Ch. ${c.number}: ${esc(c.title)}</strong>`, `${b.right} / ${b.total}`, `<span class="${cls}"><strong>${cpct}%</strong></span>`, `<a href="#/${c.id}/overview">Review Ch. ${c.number} →</a>`];
+          });
+        area.innerHTML = `<div class="card" style="text-align:center"><div class="score-big">${pct}%</div><p><strong>${score} / ${qs.length}</strong> correct across ${Object.keys(byCh).length} chapters · ${msg}</p>
+          <div class="btn-row" style="justify-content:center">
+            <button class="btn" id="mqAgain">↻ New random set</button>
+            ${missed.length ? '<button class="btn ghost" id="mqMissed">Retry only missed (' + missed.length + ')</button>' : ""}
+          </div></div>
+          <div class="card"><h2>📊 Score Breakdown by Chapter</h2>${tableHTML({ headers: ["Chapter", "Score", "%", "Action"], rows: breakdownRows })}</div>
+          ${missed.length ? `<div class="card"><h2>Review your misses</h2>${missed.map((q) => `<div class="case-q"><div class="qq"><span class="badge">Ch. ${q._ch.number}</span> ${q.q}</div><div>✅ <strong>${q.options[q.answer]}</strong></div><div class="q-explain">${q.explain} <a href="#/${q._ch.id}/topic/${q.topic}">→ Review: Ch. ${q._ch.number} · ${esc(topicById(q._ch, q.topic).short)}</a></div></div>`).join("")}</div>` : ""}`;
+        document.getElementById("mqAgain").onclick = () => runMegaQuiz(resampleFn ? resampleFn() : shuffle(qs), countsForBest, resampleFn);
+        if (missed.length) document.getElementById("mqMissed").onclick = () => runMegaQuiz(shuffle(missed), false, resampleFn);
+        return;
+      }
+      const q = qs[i];
+      area.innerHTML = `<div class="card"><div class="q-progress"><span>Question ${i + 1} of ${qs.length}</span><span>Score: ${score}</span></div>
+        <div class="progress-bar"><div style="width:${(i / qs.length) * 100}%"></div></div>
+        <p style="margin-top:14px"><span class="badge" style="background:var(--primary);color:#fff">Ch. ${q._ch.number}</span> <span class="badge">${esc(topicById(q._ch, q.topic).short)}</span></p>
+        <h3 style="font-size:18px">${q.q}</h3>
+        ${q.options.map((o, oi) => `<button class="q-opt" data-o="${oi}">${String.fromCharCode(65 + oi)}. ${o}</button>`).join("")}
+        <div id="mqFb"></div></div>`;
+      area.querySelectorAll(".q-opt").forEach((b) => (b.onclick = () => {
+        const oi = +b.dataset.o;
+        area.querySelectorAll(".q-opt").forEach((x) => { x.disabled = true; if (+x.dataset.o === q.answer) x.classList.add("correct"); });
+        if (oi === q.answer) { score++; byCh[q._ch.id].right++; } else { b.classList.add("wrong"); missed.push(q); }
+        document.getElementById("mqFb").innerHTML = `<div class="q-explain">${oi === q.answer ? "✅ <strong>Correct!</strong>" : "❌ <strong>Not quite.</strong>"} ${q.explain}</div>
+          <div class="btn-row"><button class="btn" id="mqNext">${i + 1 < qs.length ? "Next question →" : "See results & chapter breakdown"}</button></div>`;
+        document.getElementById("mqNext").onclick = () => { i++; show(); };
       }));
     };
     show();

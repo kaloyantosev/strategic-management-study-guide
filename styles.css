@@ -1031,6 +1031,19 @@ mark { background: #fde68a; color: #1d2233; padding: 0 3px; border-radius: 4px; 
 }
 .sr-suggest button:hover { border-color: var(--primary); color: var(--primary); }
 
+/* ---------- All-Chapters Mega Quiz ---------- */
+.mq-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.mq-quick { display: flex; gap: 6px; }
+.mq-chs { display: flex; flex-wrap: wrap; gap: 8px; }
+.mq-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--panel-2);
+  font-size: 13.5px; cursor: pointer; user-select: none;
+}
+.mq-chip:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.mq-chip small { color: var(--muted); font-weight: 500; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .sidebar { transform: translateX(-100%); box-shadow: var(--shadow); }
