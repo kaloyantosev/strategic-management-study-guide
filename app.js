@@ -116,6 +116,7 @@
     }
     h += `<div class="group">Practice</div>`;
     h += link(`#/${ch.id}/megaquiz`, `<span class="ico">🏆</span>All-Chapters Exam Quiz`, route.view === "megaquiz");
+    h += link(`#/${ch.id}/finalcase`, `<span class="ico">📄</span>Final Exam Case Study`, route.view === "finalcase");
     h += link(`#/${ch.id}/flashcards`, `<span class="ico">🃏</span>Flashcards`, route.view === "flashcards");
     h += link(`#/${ch.id}/quiz`, `<span class="ico">📝</span>Practice Quiz (Ch. ${ch.number})`, route.view === "quiz");
     h += link(`#/${ch.id}/exercises`, `<span class="ico">🏋️</span>Exercises & Cases`, route.view === "exercises");
@@ -136,7 +137,7 @@
     const [pathPart, queryPart] = raw.split("?");
     const parts = pathPart.split("/");
     const params = new URLSearchParams(queryPart || "");
-    if (parts[0] === "search" || parts[0] === "megaquiz") {
+    if (parts[0] === "search" || parts[0] === "megaquiz" || parts[0] === "finalcase") {
       return { ch: current || CHAPTERS[0], view: parts[0], id: null, q: params.get("q") || "" };
     }
     const ch = CHAPTERS.find((c) => c.id === parts[0]) || CHAPTERS[0];
@@ -150,8 +151,8 @@
     chapterSelect.value = current.id;
     document.body.classList.remove("menu-open");
     buildMenu(route);
-    const label = route.view === "search" ? "Global Smart Search · All Chapters" : route.view === "megaquiz" ? "🏆 All-Chapters Final Exam Quiz" : `Chapter ${current.number} · ${current.title}`;
-    const views = { overview: renderOverview, topic: renderTopic, flashcards: renderFlashcards, quiz: renderQuiz, megaquiz: renderMegaQuiz, exercises: renderExercises, glossary: renderGlossary, cheatsheet: renderCheatsheet, search: renderSearch };
+    const label = route.view === "search" ? "Global Smart Search · All Chapters" : route.view === "megaquiz" ? "🏆 All-Chapters Final Exam Quiz" : route.view === "finalcase" ? "📄 BUS4048 Integrative Final Exam Case" : `Chapter ${current.number} · ${current.title}`;
+    const views = { overview: renderOverview, topic: renderTopic, flashcards: renderFlashcards, quiz: renderQuiz, megaquiz: renderMegaQuiz, finalcase: renderFinalCase, exercises: renderExercises, glossary: renderGlossary, cheatsheet: renderCheatsheet, search: renderSearch };
     (views[route.view] || renderOverview)(route);
     crumb.textContent = label;
     if (route.view !== "search") window.scrollTo(0, 0);
@@ -540,6 +541,132 @@
       }));
     };
     show();
+  }
+
+  /* ---------------- Integrative Final Exam Case Study ---------------- */
+  function renderFinalCase() {
+    const fc = window.FINAL_EXAM_CASE;
+    if (!fc) { app.innerHTML = `<div class="card"><h2>Final Exam Case not loaded</h2></div>`; return; }
+    const best = store.finalCaseBest;
+    let h = `<div class="hero">
+        <span class="badge" style="background:rgba(255,255,255,.2);color:#fff">BUS4048 Final Exam Simulation</span>
+        <h1>📄 ${fc.title}</h1>
+        <p>${fc.subtitle}</p>
+        <div class="exam-banner">⏱ ${fc.readingTime}${best != null ? ` · Best MCQ Score: ${best}%` : ""}</div>
+      </div>`;
+
+    h += `<div class="card case-doc" style="margin-top:18px">
+        <div class="case-doc-head">
+          <h2 style="margin:0"><span class="h-ico">📖</span>Case Study (Read First — Toggle Anytime During Quiz)</h2>
+          <button type="button" class="btn ghost" id="toggleCaseDoc">Collapse case ▲</button>
+        </div>
+        <div id="caseDocBody" class="case-doc-body">
+          ${fc.sections.map((s) => `<div class="case-sec"><h3>${s.heading}</h3>${s.html}</div>`).join("")}
+        </div>
+      </div>`;
+
+    h += `<div class="card">
+        <h2><span class="h-ico">📝</span>Part A: Case-Based Multiple Choice (${fc.questions.length} Questions · All 8 Chapters)</h2>
+        <p style="margin-top:0;color:var(--muted)">Every question tests applying a concept from Chapters 1, 2, 3, 4, 6, 7, 5, or 10 directly to the NordicGlow case. Answer choices are shuffled automatically.</p>
+        <div class="btn-row">
+          <button class="btn" id="fcStartOrder">▶ Start Case Quiz (in case order)</button>
+          <button class="btn ghost" id="fcStartShuffle">🔀 Start Case Quiz (shuffled)</button>
+        </div>
+      </div>
+      <div id="fcQuizArea"></div>`;
+
+    h += `<div class="card" style="margin-top:20px">
+        <h2><span class="h-ico">✍️</span>Part B: Brief Open-Ended Exam Prompts (No Essays — Short &amp; To the Point)</h2>
+        <p style="margin-top:0;color:var(--muted)">Practice writing concise, bullet-point answers just like on your paper exam, then reveal the model answer to check your reasoning.</p>
+        ${fc.openEnded.map((oe, oi) => `<div class="case-q">
+          <div class="qq">${oe.q}</div>
+          <textarea class="inp" placeholder="Write a brief, to-the-point answer (2–4 bullets)…"></textarea>
+          <div class="btn-row" style="margin-top:6px"><button class="btn ghost" data-fcrev="${oi}">👀 Reveal model answer</button></div>
+          <div class="reveal" id="fcrv-${oi}"><strong>Model answer:</strong> ${oe.model}</div>
+        </div>`).join("")}
+      </div>`;
+
+    app.innerHTML = h;
+
+    const docBody = document.getElementById("caseDocBody");
+    const toggleBtn = document.getElementById("toggleCaseDoc");
+    toggleBtn.onclick = () => {
+      const hidden = docBody.classList.toggle("collapsed");
+      toggleBtn.textContent = hidden ? "Expand case ▼" : "Collapse case ▲";
+    };
+
+    app.querySelectorAll("[data-fcrev]").forEach((b) => {
+      b.onclick = () => {
+        const r = document.getElementById("fcrv-" + b.dataset.fcrev);
+        r.classList.toggle("show");
+        b.textContent = r.classList.contains("show") ? "🙈 Hide model answer" : "👀 Reveal model answer";
+      };
+    });
+
+    const startCaseQuiz = (rawQs, isFullRun) => {
+      const qs = rawQs.map((q) => Object.assign(shuffleQuestionOptions(q), { ch: q.ch }));
+      const area = document.getElementById("fcQuizArea");
+      let i = 0, score = 0;
+      const missed = [];
+      const byCh = {};
+      qs.forEach((q) => {
+        if (!byCh[q.ch]) byCh[q.ch] = { chNum: q.ch, right: 0, total: 0 };
+        byCh[q.ch].total++;
+      });
+
+      const show = () => {
+        if (i >= qs.length) {
+          const pct = Math.round((score / qs.length) * 100);
+          if (isFullRun && (store.finalCaseBest == null || pct > store.finalCaseBest)) { store.finalCaseBest = pct; save(); }
+          const msg = pct >= 90 ? "Exam-day mastery! 🏆" : pct >= 75 ? "Strong case analysis! Review any misses below. 💪" : pct >= 50 ? "Solid run — review the weak chapters below. 📚" : "Good warm-up — re-read the case and review the misses below. 🌱";
+          const rows = CHAPTER_ORDER
+            .filter((num) => byCh[num])
+            .map((num) => {
+              const b = byCh[num];
+              const chObj = CHAPTERS.find((c) => c.number === num);
+              const cpct = Math.round((b.right / b.total) * 100);
+              const cls = cpct >= 80 ? "hi" : cpct < 60 ? "lo" : "";
+              return [`<strong>Ch. ${num}${chObj ? `: ${esc(chObj.title)}` : ""}</strong>`, `${b.right} / ${b.total}`, `<span class="${cls}"><strong>${cpct}%</strong></span>`, chObj ? `<a href="#/${chObj.id}/overview">Review Ch. ${num} →</a>` : ""];
+            });
+          area.innerHTML = `<div class="card" style="text-align:center"><div class="score-big">${pct}%</div><p><strong>${score} / ${qs.length}</strong> correct · ${msg}</p>
+            <div class="btn-row" style="justify-content:center">
+              <button class="btn" id="fcAgain">↻ Retake case quiz</button>
+              ${missed.length ? `<button class="btn ghost" id="fcMissed">Retry only missed (${missed.length})</button>` : ""}
+            </div></div>
+            <div class="card"><h2>📊 Case Score Breakdown by Chapter</h2>${tableHTML({ headers: ["Chapter", "Score", "%", "Action"], rows })}</div>
+            ${missed.length ? `<div class="card"><h2>Review your misses</h2>${missed.map((q) => {
+              const chObj = CHAPTERS.find((c) => c.number === q.ch);
+              const tObj = chObj ? topicById(chObj, q.topic) : null;
+              return `<div class="case-q"><div class="qq"><span class="badge">Ch. ${q.ch}</span> ${q.q}</div><div>✅ <strong>${q.options[q.answer]}</strong></div><div class="q-explain">${q.explain}${chObj && tObj ? ` <a href="#/${chObj.id}/topic/${q.topic}">→ Review: Ch. ${q.ch} · ${esc(tObj.short)}</a>` : ""}</div></div>`;
+            }).join("")}</div>` : ""}`;
+          document.getElementById("fcAgain").onclick = () => startCaseQuiz(fc.questions.slice(), true);
+          if (missed.length) document.getElementById("fcMissed").onclick = () => startCaseQuiz(shuffle(missed), false);
+          return;
+        }
+        const q = qs[i];
+        const chObj = CHAPTERS.find((c) => c.number === q.ch);
+        const tObj = chObj ? topicById(chObj, q.topic) : null;
+        area.innerHTML = `<div class="card"><div class="q-progress"><span>Case Question ${i + 1} of ${qs.length}</span><span>Score: ${score}</span></div>
+          <div class="progress-bar"><div style="width:${(i / qs.length) * 100}%"></div></div>
+          <p style="margin-top:14px"><span class="badge" style="background:var(--primary);color:#fff">Ch. ${q.ch}</span>${tObj ? ` <span class="badge">${esc(tObj.short)}</span>` : ""}</p>
+          <h3 style="font-size:18px">${q.q}</h3>
+          ${q.options.map((o, oi) => `<button class="q-opt" data-o="${oi}">${String.fromCharCode(65 + oi)}. ${o}</button>`).join("")}
+          <div id="fcFb"></div></div>`;
+        area.querySelectorAll(".q-opt").forEach((b) => (b.onclick = () => {
+          const oi = +b.dataset.o;
+          area.querySelectorAll(".q-opt").forEach((x) => { x.disabled = true; if (+x.dataset.o === q.answer) x.classList.add("correct"); });
+          if (oi === q.answer) { score++; byCh[q.ch].right++; } else { b.classList.add("wrong"); missed.push(q); }
+          document.getElementById("fcFb").innerHTML = `<div class="q-explain">${oi === q.answer ? "✅ <strong>Correct!</strong>" : "❌ <strong>Not quite.</strong>"} ${q.explain}</div>
+            <div class="btn-row"><button class="btn" id="fcNext">${i + 1 < qs.length ? "Next question →" : "See results & chapter breakdown"}</button></div>`;
+          document.getElementById("fcNext").onclick = () => { i++; show(); };
+        }));
+      };
+      show();
+      area.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    document.getElementById("fcStartOrder").onclick = () => startCaseQuiz(fc.questions.slice(), true);
+    document.getElementById("fcStartShuffle").onclick = () => startCaseQuiz(shuffle(fc.questions), true);
   }
 
   /* ---------------- Exercises ---------------- */

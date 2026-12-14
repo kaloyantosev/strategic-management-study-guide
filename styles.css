@@ -1044,6 +1044,16 @@ mark { background: #fde68a; color: #1d2233; padding: 0 3px; border-radius: 4px; 
 .mq-chip:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
 .mq-chip small { color: var(--muted); font-weight: 500; }
 
+/* ---------- Final Exam Integrative Case Reader ---------- */
+.case-doc-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.case-doc-body { margin-top: 14px; }
+.case-doc-body.collapsed { display: none; }
+.case-sec { padding: 14px 0; border-top: 1px solid var(--border); }
+.case-sec:first-child { border-top: 0; padding-top: 4px; }
+.case-sec h3 { margin: 0 0 8px; font-size: 16.5px; color: var(--primary); }
+.case-sec p { margin: 0 0 10px; line-height: 1.7; font-size: 15.5px; }
+.case-sec p:last-child { margin-bottom: 0; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .sidebar { transform: translateX(-100%); box-shadow: var(--shadow); }
